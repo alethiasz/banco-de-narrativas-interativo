@@ -133,32 +133,17 @@ export const MainLayout = () => {
             {/* Ft4 · colofão */}
             <footer className="mt-section border-t border-rule">
                 <div className="mx-auto max-w-5xl px-gutter py-8">
-                    <div className="measure font-mono text-xs leading-relaxed text-muted">
-                        <p>
-                            ENTRE VOZES, PRÁTICAS E PERTENCIMENTOS — ambiente digital
-                            interativo de formação e problematização sobre experiências
-                            de inclusão na Educação Profissional Técnica de Nível Médio.
-                            Os excertos vêm de grupos focais e mantêm os códigos de
-                            anonimização da pesquisa; não há nome real, curso ou
-                            componente curricular que permita reidentificação. O
-                            ambiente não oferece respostas corretas: as questões ficam
-                            abertas. O acervo de narrativas recebe contribuições do
-                            público, com publicação mediada por moderação e autoria
-                            anônima a pedido de quem envia. Composto em Newsreader, IBM
-                            Plex Sans e JetBrains Mono. {new Date().getFullYear()}.
-                        </p>
-                        <p className="mt-4">
-                            REFERÊNCIA-BASE — BIASUS, Melânia Cristina.{' '}
-                            <cite className="not-italic">
-                                Percursos acadêmicos de estudantes com Necessidades
-                                Educacionais Específicas (NEE) nos cursos técnicos
-                                integrados ao ensino médio: um estudo no IFRS Campus
-                                Rolante.
-                            </cite>{' '}
-                            Dissertação (Mestrado em Educação) — Universidade Estadual
-                            do Rio Grande do Sul, 2026.
-                        </p>
-                    </div>
+                    <p className="measure font-mono text-xs leading-relaxed text-muted">
+                        REFERÊNCIA-BASE — BIASUS, Melânia Cristina.{' '}
+                        <cite className="not-italic">
+                            Percursos acadêmicos de estudantes com Necessidades
+                            Educacionais Específicas (NEE) nos cursos técnicos
+                            integrados ao ensino médio: um estudo no IFRS Campus
+                            Rolante.
+                        </cite>{' '}
+                        Dissertação (Mestrado em Educação) — Universidade Estadual do
+                        Rio Grande do Sul, 2026.
+                    </p>
                 </div>
             </footer>
         </div>
