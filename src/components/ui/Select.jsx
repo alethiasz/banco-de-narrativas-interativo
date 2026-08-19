@@ -1,18 +1,18 @@
 import React from 'react';
 import { cn } from '../../lib/utils';
+import { controlBase, controlHeight } from './control';
 
-export const Select = React.forwardRef(({ className, children, ...props }, ref) => {
-    return (
-        <select
-            ref={ref}
-            className={cn(
-                'flex h-12 w-full rounded-xl border border-stone-200 bg-white/50 px-3 py-2 text-sm ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 transition-all',
-                className
-            )}
-            {...props}
-        >
-            {children}
-        </select>
-    );
-});
+/**
+ * `<select>` nativo. Um select customizado só se valer a pena reimplementar
+ * teclado e leitor de tela por inteiro — aqui não vale.
+ */
+export const Select = React.forwardRef(({ className, children, ...props }, ref) => (
+    <select
+        ref={ref}
+        className={cn(controlBase, controlHeight, 'cursor-pointer pr-8', className)}
+        {...props}
+    >
+        {children}
+    </select>
+));
 Select.displayName = 'Select';

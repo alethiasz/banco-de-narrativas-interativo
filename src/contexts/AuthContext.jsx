@@ -52,8 +52,12 @@ export const AuthProvider = ({ children }) => {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-stone-50 flex items-center justify-center">
-                <Loader2 className="h-8 w-8 text-emerald-600 animate-spin" aria-label="Carregando" />
+            <div className="flex min-h-dvh items-center justify-center bg-paper">
+                <Loader2
+                    className="h-6 w-6 animate-spin text-muted"
+                    role="status"
+                    aria-label="Carregando"
+                />
             </div>
         );
     }

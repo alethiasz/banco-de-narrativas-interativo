@@ -1,10 +1,398 @@
 @import "tailwindcss";
 
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+/* Hallmark · genre: editorial · design-system: design.md · designed-as-app
+ * theme: custom (tuned) · vibe: "arquivo institucional, papel quente, escuta"
+ * macrostructure families: Index-First (índice) · Long Document (documento)
+ * nav: N6 masthead · footer: Ft4 colofão · enrichment: none (tipografia apenas)
+ * paper: oklch(96.5% 0.010 95) · accent: oklch(43% 0.120 155)
+ * display: Newsreader · body: IBM Plex Sans · outlier: JetBrains Mono
+ * axes: light / roman-serif / chromatic-green ~155°
+ * studied: no · context: user-provided · motion: default-off
+ * pre-emit critique: P5 H5 E4 S5 R5 V4
+ */
+
+@theme {
+  /* A paleta padrão do Tailwind sai do ar de propósito: qualquer `text-stone-400`
+   * esquecido para de gerar CSS, o que torna o desvio de token visível. */
+  --color-*: initial;
+
+  --color-paper: oklch(96.5% 0.01 95);
+  --color-paper-2: oklch(93.5% 0.013 95);
+  --color-paper-3: oklch(90% 0.015 95);
+
+  --color-ink: oklch(21% 0.014 95);
+  --color-ink-2: oklch(38% 0.013 95);
+  --color-muted: oklch(52% 0.011 95);
+
+  --color-rule: oklch(78% 0.012 95);
+  --color-rule-2: oklch(85% 0.011 95);
+
+  --color-accent: oklch(43% 0.12 155);
+  --color-accent-soft: oklch(93% 0.03 155);
+  --color-accent-ink: oklch(97% 0.01 95);
+  --color-focus: oklch(48% 0.16 155);
+
+  /* Sobre superfície em tinta (`.band-ink`) os papéis se invertem: o verde de
+   * 43% cai para 3.5:1 contra a tinta, então a faixa escura usa a versão clara.
+   * Ver design.md § Faixas de superfície. */
+  --color-dim: oklch(72% 0.012 95); /* 7.1:1 sobre ink — texto secundário */
+  --color-accent-bright: oklch(72% 0.14 155); /* 7.0:1 sobre ink */
+  --color-rule-ink: oklch(38% 0.014 95); /* fio dentro da faixa escura */
+  --color-focus-bright: oklch(78% 0.16 155); /* anel de foco sobre tinta */
+
+  /* Eixos do Produto Educacional. O §7 do material técnico exige nome + ícone
+   * + cor juntos; a cor nunca identifica sozinha. Todas em L≈45%, o que dá
+   * ~6:1 sobre o papel — passam AA como texto de corpo. */
+  --color-eixo-1: oklch(43% 0.12 155);
+  --color-eixo-1-soft: oklch(93% 0.03 155);
+  --color-eixo-2: oklch(47% 0.12 62);
+  --color-eixo-2-soft: oklch(93% 0.035 62);
+  --color-eixo-3: oklch(45% 0.14 275);
+  --color-eixo-3-soft: oklch(93% 0.035 275);
+  --color-eixo-4: oklch(45% 0.15 15);
+  --color-eixo-4-soft: oklch(94% 0.03 15);
+  --color-eixo-tr: oklch(45% 0.06 240);
+  --color-eixo-tr-soft: oklch(93% 0.02 240);
+
+  --color-flag: oklch(46% 0.17 27);
+  --color-flag-soft: oklch(94% 0.03 27);
+  --color-hold: oklch(45% 0.11 75);
+  --color-hold-soft: oklch(93% 0.035 75);
+
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-display: "Newsreader", ui-serif, Georgia, serif;
+  --font-body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1.4;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.55;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.65;
+  --text-md: 1.1875rem;
+  --text-md--line-height: 1.7;
+  --text-lg: 1.4375rem;
+  --text-lg--line-height: 1.35;
+  --text-xl: 1.75rem;
+  --text-xl--line-height: 1.25;
+  --text-2xl: 2.1875rem;
+  --text-2xl--line-height: 1.18;
+  --text-3xl: 2.75rem;
+  --text-3xl--line-height: 1.12;
+  --text-display: clamp(2.25rem, 4vw + 1rem, 3.75rem);
+  --text-display--line-height: 1.08;
+  --text-display-s: clamp(1.875rem, 3vw + 0.75rem, 2.75rem);
+  --text-display-s--line-height: 1.14;
+  --text-mast: clamp(1.625rem, 3.5vw + 0.5rem, 2.75rem);
+  --text-mast--line-height: 1;
+
+  --radius-edge: 2px;
+  --radius-round: 999px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --spacing-gutter: clamp(1.25rem, 5vw, 3rem);
+  --spacing-section: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+@layer base {
+  /* Durações ficam fora do @theme porque o Tailwind 4 não tem namespace
+   * `duration-*` alimentado por token — `duration-150` é resolvido como valor
+   * cru. Declaradas aqui, são consumidas na forma `duration-(--duration-short)`,
+   * que é como o v4 referencia uma variável. */
+  :root {
+    --duration-micro: 100ms;
+    --duration-short: 180ms;
+    --duration-long: 320ms;
+  }
+
+  /* `clip`, não `hidden`: preserva position: sticky nos descendentes. */
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--color-accent-soft);
+    color: var(--color-ink);
+  }
+
+  /* Foco visível em tudo, sempre — e nunca transicionado: um anel que
+   * aparece em 200ms deixa quem navega por teclado sem indicador no início. */
+  :focus {
+    outline: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+    border-radius: var(--radius-edge);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-style: normal;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    /* Títulos longos em pt-BR ("Necessidades Educacionais Específicas") não
+     * podem estourar o viewport a 320px. */
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+
+  /* Todo algarismo do sistema é tabular: contagens, datas e timecodes
+   * precisam alinhar em coluna. */
+  .font-mono,
+  time,
+  [data-numeric] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  audio {
+    width: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 150ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 150ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Fio capilar — o divisor do sistema. Substitui a borda de card. */
+  .rule-hair {
+    border-top: 1px solid var(--color-rule-2);
+  }
+
+  /* Fio duplo do masthead (N6). */
+  .rule-double {
+    border: 0;
+    border-top: 1px solid var(--color-rule);
+    border-bottom: 1px solid var(--color-rule);
+    height: 3px;
+  }
+
+  /* Rótulo em versalete mono — cabeçalho de masthead, etiqueta de seção. */
+  .label-caps {
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  /* Medida de leitura. 64ch fica dentro da faixa 45–75. */
+  .measure {
+    max-width: 64ch;
+  }
+
+  /* Afordâncias são objetos de uma linha. Quando a linha não cabe, o que
+   * colapsa é a linha, não o rótulo. */
+  .no-wrap-label {
+    white-space: nowrap;
+  }
+
+  /* Link tipográfico — a voz de CTA terciária. */
+  .link-type {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    transition: text-decoration-thickness var(--duration-short) var(--ease-out);
+  }
+
+  .link-type:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  /* ---------------------------------------------------------------------
+   * Faixas de superfície — o ritmo vertical da página.
+   *
+   * O acento está limitado a 3% da tela, então a profundidade vem da
+   * superfície, não da cor. Toda regra que troca o fundo declara também a
+   * cor do texto: confiar em herança é como nasce ink-on-ink.
+   * ------------------------------------------------------------------- */
+  .band-paper-2 {
+    background-color: var(--color-paper-2);
+    color: var(--color-ink);
+  }
+
+  .band-ink {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  /* Dentro da faixa escura, texto secundário é `text-dim` — escrito no
+   * elemento, não herdado por override: a camada `utilities` do Tailwind vem
+   * depois de `components`, e ordem de layer vence especificidade, então
+   * `.band-ink .text-muted` perderia para `.text-muted`. */
+  .band-ink .link-type {
+    color: var(--color-accent-bright);
+  }
+
+  .band-ink :focus-visible {
+    outline-color: var(--color-focus-bright);
+  }
+
+  /* ---------------------------------------------------------------------
+   * Movimento — uma entrada orquestrada, escalonada por índice de DOM via
+   * `--i`. Roda uma vez, na carga. Depois disso a página fica parada: não há
+   * revelação ao scroll em lugar nenhum.
+   * ------------------------------------------------------------------- */
+  .reveal {
+    opacity: 0;
+    transform: translateY(10px);
+    animation: reveal var(--duration-long) var(--ease-out) forwards;
+    animation-delay: calc(var(--i, 0) * 60ms);
+  }
+
+  @keyframes reveal {
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* O fio se desenha da esquerda — abre a seção antes do texto chegar. */
+  .reveal-rule {
+    transform: scaleX(0);
+    transform-origin: left center;
+    animation: reveal-rule var(--duration-long) var(--ease-out) forwards;
+    animation-delay: calc(var(--i, 0) * 60ms);
+  }
+
+  @keyframes reveal-rule {
+    to {
+      transform: none;
+    }
+  }
+
+  /* Sublinhado que cresce da esquerda. Um sinal por elemento: o hover da
+   * linha de índice é este e nada mais — sem lift, sem sombra, sem escala.
+   *
+   * `inline-block` é o que faz o pseudo-elemento medir a caixa inteira; num
+   * `inline` que quebra em duas linhas ele mediria só a primeira. Anima
+   * `transform`, não `background-size`, para não repintar a cada quadro. */
+  .grow-underline {
+    position: relative;
+    display: inline-block;
+  }
+
+  .grow-underline::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -0.15em;
+    height: 2px;
+    background-color: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--duration-short) var(--ease-out);
+  }
+
+  .group:hover .grow-underline::after,
+  .group:focus-visible .grow-underline::after {
+    transform: none;
+  }
+
+  /* ---------------------------------------------------------------------
+   * Ornamento tipográfico — o que o gênero editorial permite.
+   * ------------------------------------------------------------------- */
+
+  /* Capitular. Só no primeiro parágrafo de uma narrativa. */
+  .dropcap::first-letter {
+    float: left;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 3.2em;
+    line-height: 0.82;
+    padding-inline-end: 0.08em;
+    padding-block-start: 0.06em;
+    color: var(--color-ink);
+  }
+
+  /* Faixa de destaque na altura-x — atrás do texto, nunca na linha de base
+   * (onde leria como sublinhado gordo). */
+  .mark-band {
+    background-image: linear-gradient(
+      180deg,
+      transparent 38%,
+      var(--color-accent-soft) 38%,
+      var(--color-accent-soft) 92%,
+      transparent 92%
+    );
+  }
+
+  /* Numeral em escala de display — âncora visual da linha de índice.
+   *
+   * O ornamento vem do tamanho, não de baixar a cor: em `--color-rule` (1.8:1)
+   * o numeral fica quase invisível, o que anula o motivo de tê-lo. `muted`
+   * (5.1:1) recua o suficiente e ainda se lê. */
+  .numeral-display {
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+    line-height: 0.9;
+    color: var(--color-muted);
+    transition: color var(--duration-short) var(--ease-out);
+  }
+
+  .group:hover .numeral-display,
+  .group:focus-visible .numeral-display {
+    color: var(--color-accent);
+  }
+}
+
+/* Movimento espacial some por completo sob `prefers-reduced-motion`: fica só
+ * a opacidade, sem escalonamento. A regra global de `@layer base` já corta as
+ * durações; aqui os deslocamentos e os atrasos também vão a zero. */
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal-rule {
+    transform: none;
+    animation-delay: 0ms !important;
+    animation-name: reveal-reduced;
+  }
+
+  @keyframes reveal-reduced {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .grow-underline::after {
+    transition: none;
+  }
 }

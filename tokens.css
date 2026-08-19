@@ -1,0 +1,94 @@
+/* Hallmark · genre: editorial · design-system: design.md · designed-as-app
+ * theme: custom (tuned) · vibe: "arquivo institucional, papel quente, escuta"
+ * paper: oklch(96.5% 0.010 95) · accent: oklch(43% 0.120 155)
+ * display: Newsreader · body: IBM Plex Sans · outlier: JetBrains Mono
+ * axes: light / roman-serif / chromatic-green ~155°
+ *
+ * Export portátil. A fonte de verdade em execução é o bloco @theme de
+ * src/index.css — mantenha os dois em sincronia.
+ */
+
+:root {
+  /* --- superfície ---------------------------------------------------- */
+  --color-paper: oklch(96.5% 0.010 95);
+  --color-paper-2: oklch(93.5% 0.013 95);
+  --color-paper-3: oklch(90% 0.015 95);
+
+  /* --- texto --------------------------------------------------------- */
+  --color-ink: oklch(21% 0.014 95); /* 11.8:1 sobre papel */
+  --color-ink-2: oklch(38% 0.013 95); /*  6.4:1 */
+  --color-muted: oklch(52% 0.011 95); /*  5.1:1 — piso do sistema */
+
+  /* --- fios ---------------------------------------------------------- */
+  --color-rule: oklch(78% 0.012 95);
+  --color-rule-2: oklch(85% 0.011 95);
+
+  /* --- acento -------------------------------------------------------- */
+  --color-accent: oklch(43% 0.120 155); /*  7.5:1 */
+  --color-accent-soft: oklch(93% 0.030 155);
+  --color-accent-ink: oklch(97% 0.010 95);
+  --color-focus: oklch(48% 0.160 155);
+
+  /* --- sobre superfície em tinta (.band-ink) ------------------------- */
+  /* O acento de 43% cai para 3.5:1 contra a tinta; a faixa escura inverte. */
+  --color-dim: oklch(72% 0.012 95); /*  7.1:1 sobre ink */
+  --color-accent-bright: oklch(72% 0.140 155); /*  7.0:1 sobre ink */
+  --color-rule-ink: oklch(38% 0.014 95);
+  --color-focus-bright: oklch(78% 0.160 155);
+
+  /* --- estado -------------------------------------------------------- */
+  --color-flag: oklch(46% 0.170 27); /* erro, rejeitada */
+  --color-flag-soft: oklch(94% 0.030 27);
+  --color-hold: oklch(45% 0.110 75); /* em revisão */
+  --color-hold-soft: oklch(93% 0.035 75);
+
+  /* --- tipografia ---------------------------------------------------- */
+  --font-display: "Newsreader", ui-serif, Georgia, serif;
+  --font-body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  --text-2xs: 0.6875rem; /* 11px — rótulo mono */
+  --text-xs: 0.8125rem; /* 13px */
+  --text-sm: 0.9375rem; /* 15px */
+  --text-base: 1.0625rem; /* 17px — corpo */
+  --text-md: 1.1875rem; /* 19px — prosa de narrativa */
+  --text-lg: 1.4375rem; /* 23px */
+  --text-xl: 1.75rem; /* 28px */
+  --text-2xl: 2.1875rem; /* 35px */
+  --text-3xl: 2.75rem; /* 44px */
+  --text-display: clamp(2.25rem, 4vw + 1rem, 3.75rem);
+  --text-display-s: clamp(1.875rem, 3vw + 0.75rem, 2.75rem);
+  --text-mast: clamp(1.625rem, 3.5vw + 0.5rem, 2.75rem);
+
+  /* --- espaço (base 4pt) --------------------------------------------- */
+  --space-3xs: 0.125rem;
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+
+  /* --- fio, raio ------------------------------------------------------ */
+  --rule-hair: 1px;
+  --radius-edge: 2px; /* botões, campos — retangular, não pílula */
+  --radius-round: 999px; /* só avatar e ponto de estado */
+
+  /* --- movimento ------------------------------------------------------ */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 100ms;
+  --dur-short: 180ms;
+  --dur-long: 320ms;
+
+  /* --- camadas -------------------------------------------------------- */
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-modal: 400;
+  --z-toast: 500;
+}

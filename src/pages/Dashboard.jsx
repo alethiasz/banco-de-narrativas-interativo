@@ -1,34 +1,30 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookText, FileText, Mic, Clock, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../contexts/auth';
 import { listarMinhas, STATUS } from '../lib/narrativas';
 import { secaoPorSlug } from '../lib/sections';
 import { Badge } from '../components/ui/Badge';
-import { Button } from '../components/ui/Button';
-import { Spinner } from '../components/ui/Spinner';
+import { PageSpinner } from '../components/ui/Spinner';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 
 const formatarData = (iso) =>
     new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
 
-const Stat = ({ icon: Icon, valor, label, cor, bg, to }) => {
-    const conteudo = (
-        <div className="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm hover:shadow-md transition-shadow h-full">
-            <div className={`${bg} ${cor} w-12 h-12 rounded-xl flex items-center justify-center mb-4`}>
-                <Icon className="w-6 h-6" />
-            </div>
-            <p className="text-3xl font-extrabold text-stone-900 tabular-nums">{valor}</p>
-            <p className="text-stone-500 text-sm mt-1">{label}</p>
-        </div>
-    );
-    return to ? <Link to={to} className="block h-full">{conteudo}</Link> : conteudo;
-};
+/** Faixa de contagem: algarismo em mono, rótulo abaixo. Sem ícone, sem card. */
+const Contagem = ({ valor, label }) => (
+    <div className="px-4 py-5 first:pl-0">
+        <p className="font-mono text-2xl text-ink" data-numeric="">
+            {valor}
+        </p>
+        <p className="mt-1 text-xs text-muted">{label}</p>
+    </div>
+);
 
 function Dashboard() {
     const { user } = useAuth();
-    const userName = user?.user_metadata?.name || user?.email?.split('@')[0] || 'Usuário';
+    const nome =
+        user?.user_metadata?.name || user?.email?.split('@')[0] || 'você';
 
     const [narrativas, setNarrativas] = useState([]);
     const [carregando, setCarregando] = useState(true);
@@ -40,79 +36,49 @@ function Dashboard() {
             .then((d) => ativo && setNarrativas(d))
             .catch((e) => ativo && setErro(e))
             .finally(() => ativo && setCarregando(false));
-        return () => { ativo = false; };
+        return () => {
+            ativo = false;
+        };
     }, [user.id]);
 
     const conta = (status) => narrativas.filter((n) => n.status === status).length;
     const recentes = narrativas.slice(0, 5);
 
     return (
-        <div className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
-                <div>
-                    <h1 className="text-3xl font-bold text-stone-900 tracking-tight">
-                        Olá, {userName}!
-                    </h1>
-                    <p className="mt-1 text-stone-500">
-                        Bem-vindo(a) ao seu painel pessoal de narrativas.
-                    </p>
-                </div>
-                <Link to="/envie-sua-voz">
-                    <Button size="lg">
-                        <Mic className="h-4 w-4 mr-2" />
-                        Enviar narrativa
-                    </Button>
+        <div className="mx-auto w-full max-w-4xl px-gutter py-section">
+            <header className="flex flex-wrap items-end justify-between gap-4 border-b border-ink pb-6">
+                <h1 className="font-display text-display-s font-semibold text-ink">
+                    {nome}
+                </h1>
+                <Link to="/envie-sua-voz" className="link-type no-wrap-label">
+                    Enviar narrativa
                 </Link>
             </header>
 
-            {erro && <div className="mb-6"><ErrorState error={erro} /></div>}
+            {erro && (
+                <div className="mt-8">
+                    <ErrorState error={erro} />
+                </div>
+            )}
 
             {carregando ? (
-                <div className="flex justify-center py-16"><Spinner className="h-8 w-8" /></div>
+                <PageSpinner label="Carregando seu painel" />
             ) : (
                 <>
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-                        <Stat
-                            icon={CheckCircle2}
-                            valor={conta('publicada')}
-                            label="Publicadas"
-                            cor="text-emerald-600"
-                            bg="bg-emerald-100"
-                            to="/minhas-narrativas"
-                        />
-                        <Stat
-                            icon={Clock}
-                            valor={conta('em_revisao')}
-                            label="Em revisão"
-                            cor="text-amber-600"
-                            bg="bg-amber-100"
-                            to="/minhas-narrativas"
-                        />
-                        <Stat
-                            icon={FileText}
-                            valor={conta('rascunho')}
-                            label="Rascunhos"
-                            cor="text-blue-600"
-                            bg="bg-blue-100"
-                            to="/minhas-narrativas"
-                        />
-                        <Stat
-                            icon={BookText}
-                            valor={narrativas.length}
-                            label="Total enviadas"
-                            cor="text-stone-600"
-                            bg="bg-stone-100"
-                            to="/minhas-narrativas"
-                        />
+                    <div className="grid grid-cols-2 divide-rule-2 border-b border-rule-2 sm:grid-cols-4 sm:divide-x">
+                        <Contagem valor={conta('publicada')} label="Publicadas" />
+                        <Contagem valor={conta('em_revisao')} label="Em revisão" />
+                        <Contagem valor={conta('rascunho')} label="Rascunhos" />
+                        <Contagem valor={narrativas.length} label="Total enviadas" />
                     </div>
 
-                    <div className="mt-12 bg-white border border-stone-200 rounded-2xl p-6 md:p-8">
-                        <div className="flex items-center justify-between mb-4">
-                            <h2 className="text-lg font-bold text-stone-900">Atividade Recente</h2>
+                    <div className="mt-12">
+                        <div className="flex items-baseline justify-between border-b border-ink pb-2">
+                            <h2 className="label-caps text-muted">Atividade recente</h2>
                             {narrativas.length > 0 && (
                                 <Link
                                     to="/minhas-narrativas"
-                                    className="text-sm font-medium text-emerald-600 hover:text-emerald-700"
+                                    className="link-type no-wrap-label text-xs"
                                 >
                                     Ver todas
                                 </Link>
@@ -121,31 +87,40 @@ function Dashboard() {
 
                         {recentes.length === 0 ? (
                             <EmptyState
-                                icon={BookText}
+                                className="border-t-0"
                                 title="Nenhuma narrativa enviada ainda"
-                                description="Quando você enviar sua primeira narrativa, ela aparece aqui."
+                                description="Quando você enviar a primeira, ela aparece aqui."
                                 action={
-                                    <Link to="/envie-sua-voz">
-                                        <Button>Começar agora</Button>
+                                    <Link
+                                        to="/envie-sua-voz"
+                                        className="link-type no-wrap-label"
+                                    >
+                                        Começar agora
                                     </Link>
                                 }
                             />
                         ) : (
-                            <ul className="divide-y divide-stone-100">
+                            <ul>
                                 {recentes.map((n) => {
                                     const secao = secaoPorSlug(n.secao);
                                     const status = STATUS[n.status];
                                     return (
-                                        <li key={n.id} className="py-3 flex items-center gap-4">
-                                            <div className="flex-1 min-w-0">
-                                                <p className="font-medium text-stone-800 truncate">
+                                        <li
+                                            key={n.id}
+                                            className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 border-b border-rule-2 py-4"
+                                        >
+                                            <div className="min-w-0">
+                                                <p className="font-display text-md text-ink">
                                                     {n.titulo}
                                                 </p>
-                                                <p className="text-sm text-stone-500">
-                                                    {secao?.title} · {formatarData(n.atualizado_em)}
+                                                <p className="mt-0.5 font-mono text-xs text-muted">
+                                                    {secao?.title} ·{' '}
+                                                    <time dateTime={n.atualizado_em}>
+                                                        {formatarData(n.atualizado_em)}
+                                                    </time>
                                                 </p>
                                             </div>
-                                            <Badge className={status.className}>{status.label}</Badge>
+                                            <Badge tone={status.tone}>{status.label}</Badge>
                                         </li>
                                     );
                                 })}

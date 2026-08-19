@@ -1,16 +1,23 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, BookText } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { buscarNarrativa, urlDoAudio, STATUS } from '../lib/narrativas';
 import { secaoPorSlug } from '../lib/sections';
 import { Badge } from '../components/ui/Badge';
 import { PageSpinner } from '../components/ui/Spinner';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
+import { AudioPlayer } from '../components/AudioPlayer';
+import { cn } from '../lib/utils';
 
 const formatarData = (iso) =>
-    new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
+    new Date(iso).toLocaleDateString('pt-BR', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric',
+    });
 
+/** Macroestrutura Long Document: coluna única, medida de leitura, sem card. */
 function Conteudo({ id }) {
     const [narrativa, setNarrativa] = useState(null);
     const [audioUrl, setAudioUrl] = useState(null);
@@ -26,7 +33,7 @@ function Conteudo({ id }) {
             .then(async (d) => {
                 if (!ativo) return;
                 setNarrativa(d);
-                // Bucket privado: a URL assinada só é pedida se houver áudio
+                // Bucket privado: a URL assinada só é pedida se houver áudio.
                 if (d?.audio_path) {
                     const url = await urlDoAudio(d.audio_path).catch(() => null);
                     if (ativo) setAudioUrl(url);
@@ -35,72 +42,95 @@ function Conteudo({ id }) {
             .catch((e) => ativo && setErro(e))
             .finally(() => ativo && setCarregando(false));
 
-        return () => { ativo = false; };
+        return () => {
+            ativo = false;
+        };
     }, [id]);
 
-    if (carregando) return <PageSpinner />;
+    if (carregando) return <PageSpinner label="Carregando narrativa" />;
 
     const secao = narrativa && secaoPorSlug(narrativa.secao);
 
     return (
-        <div className="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="mx-auto w-full max-w-3xl px-gutter py-section">
             <Link
                 to={secao?.path ?? '/'}
-                className="inline-flex items-center gap-2 text-sm text-stone-500 hover:text-stone-800 transition-colors mb-8"
+                className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-muted underline-offset-4 hover:text-ink hover:underline"
             >
-                <ArrowLeft className="h-4 w-4" />
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 {secao?.title ?? 'Início'}
             </Link>
 
-            {erro && <ErrorState error={erro} />}
+            {erro && (
+                <div className="mt-8">
+                    <ErrorState error={erro} />
+                </div>
+            )}
 
             {!erro && !narrativa && (
                 <EmptyState
-                    icon={BookText}
+                    className="mt-8"
                     title="Narrativa não encontrada"
                     description="Ela pode ter sido removida ou ainda não foi publicada."
                 />
             )}
 
             {narrativa && (
-                <article>
-                    <div className="flex items-center gap-2 flex-wrap mb-4">
-                        {secao && (
-                            <span className={`text-sm font-semibold ${secao.color}`}>
-                                {secao.title}
-                            </span>
-                        )}
-                        {narrativa.status !== 'publicada' && (
-                            <Badge className={STATUS[narrativa.status].className}>
+                <article className="mt-10">
+                    {narrativa.status !== 'publicada' && (
+                        <p className="mb-4">
+                            <Badge tone={STATUS[narrativa.status].tone}>
                                 {STATUS[narrativa.status].label}
                             </Badge>
-                        )}
-                    </div>
-
-                    <h1 className="text-3xl md:text-4xl font-extrabold text-stone-900 tracking-tight mb-3">
-                        {narrativa.titulo}
-                    </h1>
-                    <p className="text-stone-500 mb-8">
-                        {narrativa.anonima || !narrativa.autor_nome ? 'Anônimo' : narrativa.autor_nome}
-                        {' · '}
-                        {formatarData(narrativa.criado_em)}
-                    </p>
-
-                    {audioUrl && (
-                        <div className="mb-8 rounded-2xl border border-stone-200 bg-white/60 p-4">
-                            <p className="text-sm font-medium text-stone-700 mb-3">Ouça o relato</p>
-                            <audio controls src={audioUrl} className="w-full" />
-                        </div>
+                        </p>
                     )}
 
+                    <h1
+                        className="reveal font-display text-display-s font-semibold text-ink"
+                        style={{ '--i': 0 }}
+                    >
+                        {narrativa.titulo}
+                    </h1>
+
+                    <p className="reveal mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-[0.14em] text-muted" style={{ '--i': 1 }}>
+                        <span>
+                            {narrativa.anonima || !narrativa.autor_nome
+                                ? 'Anônimo'
+                                : narrativa.autor_nome}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <time dateTime={narrativa.criado_em}>
+                            {formatarData(narrativa.criado_em)}
+                        </time>
+                    </p>
+
+                    {audioUrl && <AudioPlayer src={audioUrl} className="mt-8" />}
+
                     {narrativa.conteudo && (
-                        <div className="prose prose-stone max-w-none">
+                        <div className="measure mt-10">
                             {narrativa.conteudo.split(/\n{2,}/).map((paragrafo, i) => (
-                                <p key={i} className="text-lg text-stone-700 leading-relaxed mb-5 whitespace-pre-line">
+                                <p
+                                    key={i}
+                                    className={cn(
+                                        'mb-6 whitespace-pre-line font-display text-md leading-relaxed text-ink',
+                                        // Capitular só na abertura, e só quando há
+                                        // texto suficiente para ela não ficar órfã.
+                                        i === 0 &&
+                                            paragrafo.trim().length > 120 &&
+                                            'dropcap'
+                                    )}
+                                >
                                     {paragrafo}
                                 </p>
                             ))}
                         </div>
+                    )}
+
+                    {!narrativa.conteudo && audioUrl && (
+                        <p className="mt-8 text-sm text-muted">
+                            Esta narrativa foi enviada em áudio e ainda não tem
+                            transcrição.
+                        </p>
                     )}
                 </article>
             )}

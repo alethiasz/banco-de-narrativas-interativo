@@ -1,91 +1,165 @@
 import React from 'react';
-import { Link, Outlet, useLocation } from 'react-router-dom';
+import { Link, NavLink, Outlet } from 'react-router-dom';
+import { LogOut } from 'lucide-react';
 import { useAuth } from '../contexts/auth';
-import { BookOpen, LogOut, Mic, ShieldCheck } from 'lucide-react';
-import { Button } from '../components/ui/Button';
+import { eixos } from '../lib/eixos';
+import { cn } from '../lib/utils';
 
+const linkFino =
+    'no-wrap-label text-xs text-ink-2 underline-offset-4 hover:text-ink hover:underline';
+
+/** Item da linha de seções: o fio de acento marca a seção corrente. */
+const ItemSecao = ({ to, children }) => (
+    <NavLink
+        to={to}
+        className={({ isActive }) =>
+            cn(
+                'no-wrap-label border-b-2 pb-0.5 text-sm transition-colors duration-(--duration-short) ease-out',
+                isActive
+                    ? 'border-accent text-ink'
+                    : 'border-transparent text-ink-2 hover:border-rule hover:text-ink'
+            )
+        }
+    >
+        {children}
+    </NavLink>
+);
+
+/**
+ * N6 · masthead de jornal + Ft4 · colofão denso.
+ * Ver design.md § Famílias de macroestrutura.
+ */
 export const MainLayout = () => {
     const { user, ehModerador, signOut } = useAuth();
-    const location = useLocation();
+    const inicial = (user?.user_metadata?.name || user?.email || 'U').charAt(0);
 
     return (
-        <div className="min-h-screen bg-stone-50 flex flex-col font-sans selection:bg-emerald-200 selection:text-emerald-900">
-            {/* Navbar */}
-            <header className="sticky top-0 z-50 w-full border-b border-stone-200/50 bg-white/80 backdrop-blur-md">
-                <div className="max-w-7xl mx-auto flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
-                    <Link to="/" className="flex items-center gap-2 group">
-                        <div className="bg-emerald-100 p-2 rounded-xl group-hover:bg-emerald-200 transition-colors">
-                            <BookOpen className="h-5 w-5 text-emerald-600" />
-                        </div>
-                        <span className="font-bold text-xl tracking-tight text-stone-800">Banco de Narrativas</span>
-                    </Link>
+        <div className="flex min-h-dvh flex-col bg-paper">
+            <a
+                href="#conteudo"
+                className={cn(
+                    'sr-only focus:not-sr-only',
+                    'focus:absolute focus:left-4 focus:top-4 focus:z-[200]',
+                    'focus:rounded-edge focus:border focus:border-ink focus:bg-paper',
+                    'focus:px-3 focus:py-2 focus:text-sm focus:text-ink'
+                )}
+            >
+                Pular para o conteúdo
+            </a>
 
-                    <nav className="flex items-center gap-4">
+            <header className="border-b border-rule">
+                {/* Faixa de serviço — acima do masthead, como numa capa de jornal. */}
+                <div className="border-b border-rule-2">
+                    <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-end gap-x-5 gap-y-1 px-gutter py-2">
                         {!user ? (
                             <>
-                                {location.pathname !== '/login' && (
-                                    <Link to="/login" className="text-sm font-medium text-stone-600 hover:text-stone-900 transition-colors">
-                                        Entrar
-                                    </Link>
-                                )}
-                                {location.pathname !== '/register' && (
-                                    <Link to="/register">
-                                        <Button size="sm">Criar Conta</Button>
-                                    </Link>
-                                )}
+                                <Link to="/login" className={linkFino}>
+                                    Entrar
+                                </Link>
+                                <Link to="/register" className={linkFino}>
+                                    Criar conta
+                                </Link>
                             </>
                         ) : (
                             <>
-                                <Link to="/dashboard" className="text-sm font-medium text-stone-600 hover:text-stone-900 transition-colors hidden sm:block">
+                                <Link to="/dashboard" className={linkFino}>
                                     Painel
                                 </Link>
-                                <Link to="/minhas-narrativas" className="text-sm font-medium text-stone-600 hover:text-stone-900 transition-colors hidden md:block">
-                                    Minhas Narrativas
+                                <Link to="/minhas-narrativas" className={linkFino}>
+                                    Minhas narrativas
                                 </Link>
                                 {ehModerador && (
-                                    <Link to="/moderacao" className="text-sm font-medium text-amber-700 hover:text-amber-800 transition-colors hidden md:flex items-center gap-1.5">
-                                        <ShieldCheck className="h-4 w-4" />
+                                    <Link to="/moderacao" className={linkFino}>
                                         Moderação
                                     </Link>
                                 )}
-                                <Link to="/envie-sua-voz" className="hidden sm:block">
-                                    <Button size="sm">
-                                        <Mic className="h-4 w-4 mr-1.5" />
-                                        Enviar
-                                    </Button>
-                                </Link>
-                                <div className="flex items-center gap-2 pl-4 border-l border-stone-200">
-                                    <div className="h-8 w-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 font-bold uppercase">
-                                        {(user?.user_metadata?.name || user?.email || 'U').charAt(0)}
-                                    </div>
-                                    <button
-                                        onClick={signOut}
-                                        className="p-2 text-stone-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                                        title="Sair"
-                                    >
-                                        <LogOut className="h-4 w-4" />
-                                    </button>
-                                </div>
+                                <span
+                                    className="grid h-6 w-6 place-items-center rounded-round border border-rule font-mono text-2xs uppercase text-ink-2"
+                                    aria-hidden="true"
+                                >
+                                    {inicial}
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={signOut}
+                                    className={cn(linkFino, 'inline-flex items-center gap-1')}
+                                >
+                                    <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                                    Sair
+                                </button>
                             </>
                         )}
+                    </div>
+                </div>
+
+                {/* Masthead */}
+                <div className="mx-auto max-w-5xl px-gutter pb-3 pt-6 text-center">
+                    <p className="label-caps text-muted">
+                        Entre vozes, práticas e pertencimentos · Experiências de
+                        inclusão na EPTNM
+                    </p>
+
+                    <Link
+                        to="/"
+                        className="mt-2 inline-block font-display text-mast font-semibold tracking-tight text-ink"
+                    >
+                        Banco de Narrativas
+                    </Link>
+
+                    <nav aria-label="Eixos do ambiente" className="mt-4">
+                        <ul className="flex flex-wrap items-baseline justify-center gap-x-5 gap-y-2">
+                            {eixos.map((eixo) => (
+                                <li key={eixo.id}>
+                                    <ItemSecao to={eixo.path}>{eixo.curto}</ItemSecao>
+                                </li>
+                            ))}
+                            <li>
+                                <ItemSecao to="/busca">Buscar</ItemSecao>
+                            </li>
+                            <li>
+                                <ItemSecao to="/envie-sua-voz">Envie sua voz</ItemSecao>
+                            </li>
+                        </ul>
                     </nav>
                 </div>
+
+                <hr className="rule-double mx-auto max-w-5xl" aria-hidden="true" />
             </header>
 
-            {/* Main Content (Outlet) */}
-            <main className="flex-1 flex flex-col relative">
-                {/* Efeito visual de fundo difuso (opcional) */}
-                <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none -z-10">
-                    <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-emerald-300/20 blur-3xl opacity-50" />
-                    <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-blue-300/20 blur-3xl opacity-50" />
-                </div>
-                
+            <main id="conteudo" className="flex flex-1 flex-col">
                 <Outlet />
             </main>
 
-            {/* Footer simples */}
-            <footer className="py-6 text-center text-sm text-stone-500 border-t border-stone-200 bg-white">
-                <p>&copy; {new Date().getFullYear()} Experiências em Movimento. Todos os direitos reservados.</p>
+            {/* Ft4 · colofão */}
+            <footer className="mt-section border-t border-rule">
+                <div className="mx-auto max-w-5xl px-gutter py-8">
+                    <div className="measure font-mono text-xs leading-relaxed text-muted">
+                        <p>
+                            ENTRE VOZES, PRÁTICAS E PERTENCIMENTOS — ambiente digital
+                            interativo de formação e problematização sobre experiências
+                            de inclusão na Educação Profissional Técnica de Nível Médio.
+                            Os excertos vêm de grupos focais e mantêm os códigos de
+                            anonimização da pesquisa; não há nome real, curso ou
+                            componente curricular que permita reidentificação. O
+                            ambiente não oferece respostas corretas: as questões ficam
+                            abertas. O acervo de narrativas recebe contribuições do
+                            público, com publicação mediada por moderação e autoria
+                            anônima a pedido de quem envia. Composto em Newsreader, IBM
+                            Plex Sans e JetBrains Mono. {new Date().getFullYear()}.
+                        </p>
+                        <p className="mt-4">
+                            REFERÊNCIA-BASE — BIASUS, Melânia Cristina.{' '}
+                            <cite className="not-italic">
+                                Percursos acadêmicos de estudantes com Necessidades
+                                Educacionais Específicas (NEE) nos cursos técnicos
+                                integrados ao ensino médio: um estudo no IFRS Campus
+                                Rolante.
+                            </cite>{' '}
+                            Dissertação (Mestrado em Educação) — Universidade Estadual
+                            do Rio Grande do Sul, 2026.
+                        </p>
+                    </div>
+                </div>
             </footer>
         </div>
     );

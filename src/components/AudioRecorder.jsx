@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Mic, Square, Trash2, Upload } from 'lucide-react';
 import { Button } from './ui/Button';
+import { AudioPlayer } from './AudioPlayer';
 
 const LIMITE_SEGUNDOS = 10 * 60;
 const LIMITE_BYTES = 25 * 1024 * 1024;
@@ -52,7 +53,7 @@ export const AudioRecorder = ({ onChange, disabled }) => {
     const iniciar = async () => {
         setErro('');
         if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-            setErro('Seu navegador não suporta gravação. Envie um arquivo de áudio.');
+            setErro('Seu navegador não grava áudio. Envie um arquivo já gravado.');
             return;
         }
 
@@ -86,7 +87,9 @@ export const AudioRecorder = ({ onChange, disabled }) => {
                 if (decorridos >= LIMITE_SEGUNDOS) parar();
             }, 1000);
         } catch {
-            setErro('Não foi possível acessar o microfone. Verifique a permissão do navegador.');
+            setErro(
+                'O navegador negou o acesso ao microfone. Libere a permissão nas configurações do site e tente de novo.'
+            );
         }
     };
 
@@ -102,11 +105,11 @@ export const AudioRecorder = ({ onChange, disabled }) => {
         if (!file) return;
 
         if (!file.type.startsWith('audio/')) {
-            setErro('Selecione um arquivo de áudio.');
+            setErro('Esse arquivo não é de áudio. Escolha um .mp3, .m4a, .ogg ou .wav.');
             return;
         }
         if (file.size > LIMITE_BYTES) {
-            setErro('O arquivo passa de 25 MB. Escolha um menor.');
+            setErro('O arquivo passa de 25 MB. Escolha um menor ou grave direto aqui.');
             return;
         }
 
@@ -116,34 +119,33 @@ export const AudioRecorder = ({ onChange, disabled }) => {
     };
 
     return (
-        <div className="rounded-xl border border-stone-200 bg-white/50 p-4">
-            {erro && <p className="text-sm text-red-600 mb-3">{erro}</p>}
+        <div className="border-y border-rule py-5">
+            {erro && (
+                <p className="mb-4 text-sm text-flag" role="alert">
+                    {erro}
+                </p>
+            )}
 
             <div className="flex flex-wrap items-center gap-3">
                 {!gravando ? (
-                    <Button
-                        type="button"
-                        variant="outline"
-                        onClick={iniciar}
-                        disabled={disabled}
-                    >
-                        <Mic className="h-4 w-4 mr-2" />
+                    <Button type="button" variant="outline" onClick={iniciar} disabled={disabled}>
+                        <Mic className="h-4 w-4" aria-hidden="true" />
                         {previewUrl ? 'Gravar de novo' : 'Gravar áudio'}
                     </Button>
                 ) : (
-                    <Button type="button" onClick={parar} className="bg-red-600 hover:bg-red-700">
-                        <Square className="h-4 w-4 mr-2 fill-current" />
-                        Parar
+                    <Button type="button" variant="risco" onClick={parar}>
+                        <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                        Parar gravação
                     </Button>
                 )}
 
                 <Button
                     type="button"
-                    variant="ghost"
+                    variant="quiet"
                     onClick={() => inputRef.current?.click()}
                     disabled={disabled || gravando}
                 >
-                    <Upload className="h-4 w-4 mr-2" />
+                    <Upload className="h-4 w-4" aria-hidden="true" />
                     Enviar arquivo
                 </Button>
 
@@ -151,35 +153,44 @@ export const AudioRecorder = ({ onChange, disabled }) => {
                     ref={inputRef}
                     type="file"
                     accept="audio/*"
-                    className="hidden"
+                    className="sr-only"
                     onChange={selecionarArquivo}
                 />
 
                 {gravando && (
-                    <span className="flex items-center gap-2 text-sm font-medium text-red-600">
-                        <span className="h-2.5 w-2.5 rounded-full bg-red-600 animate-pulse" />
-                        {formatarTempo(segundos)}
-                    </span>
+                    <p
+                        className="flex items-center gap-2 font-mono text-sm text-flag"
+                        role="status"
+                        data-numeric=""
+                    >
+                        <span
+                            className="h-2 w-2 rounded-round bg-flag"
+                            aria-hidden="true"
+                        />
+                        Gravando {formatarTempo(segundos)}
+                    </p>
                 )}
             </div>
 
             {previewUrl && !gravando && (
-                <div className="mt-4 flex items-center gap-3">
-                    <audio controls src={previewUrl} className="flex-1 h-10" />
-                    <button
-                        type="button"
-                        onClick={descartar}
-                        disabled={disabled}
-                        title="Descartar áudio"
-                        className="p-2 text-stone-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50"
-                    >
-                        <Trash2 className="h-4 w-4" />
-                    </button>
+                <div className="mt-5">
+                    <AudioPlayer src={previewUrl} legenda="Prévia do seu áudio" />
+                    <p className="mt-3">
+                        <button
+                            type="button"
+                            onClick={descartar}
+                            disabled={disabled}
+                            className="inline-flex items-center gap-1.5 text-xs text-muted underline-offset-4 hover:text-flag hover:underline disabled:opacity-55"
+                        >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            Descartar este áudio
+                        </button>
+                    </p>
                 </div>
             )}
 
-            <p className="mt-3 text-xs text-stone-500">
-                Opcional. Até 10 minutos de gravação ou 25 MB de arquivo.
+            <p className="mt-4 font-mono text-2xs text-muted">
+                OPCIONAL · ATÉ 10 MINUTOS DE GRAVAÇÃO OU 25 MB DE ARQUIVO
             </p>
         </div>
     );

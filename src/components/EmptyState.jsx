@@ -1,18 +1,16 @@
 import React from 'react';
 import { cn } from '../lib/utils';
 
-export const EmptyState = ({ icon: Icon, title, description, action, className }) => (
-    <div
-        className={cn(
-            'border-2 border-dashed border-stone-200 rounded-2xl p-12 text-center',
-            className
-        )}
-    >
-        {Icon && <Icon className="h-10 w-10 text-stone-400 mx-auto mb-4" />}
-        <h3 className="text-lg font-bold text-stone-800 mb-2">{title}</h3>
+/**
+ * Três tempos: o que está vazio, por que isso importa, uma ação.
+ * Sem borda tracejada e sem ícone grande — o fio capilar já delimita.
+ */
+export const EmptyState = ({ title, description, action, className }) => (
+    <div className={cn('rule-hair py-10', className)}>
+        <p className="font-display text-lg text-ink">{title}</p>
         {description && (
-            <p className="text-stone-500 max-w-md mx-auto mb-6">{description}</p>
+            <p className="measure mt-2 text-sm text-ink-2">{description}</p>
         )}
-        {action}
+        {action && <div className="mt-6">{action}</div>}
     </div>
 );

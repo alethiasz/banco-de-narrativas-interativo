@@ -22,16 +22,18 @@ SPA client-side. **Não há backend próprio** — o Supabase é o backend.
 src/
   App.jsx           # todas as rotas (lazy-loaded)
   main.jsx          # entrypoint
-  index.css         # @import tailwind + estilos globais
+  index.css         # @theme (tokens) + estilos globais + classes do sistema
   contexts/
     auth.js         # AuthContext + useAuth (separado para não quebrar o Fast Refresh)
     AuthContext.jsx # AuthProvider
   components/
-    ui/             # Button, Input, Textarea, Select, Badge, Spinner
+    ui/             # Button, Input, Textarea, Select, Badge, Spinner, Field
+    ui/control.js   # classe base dos campos (fora do Field.jsx: Fast Refresh)
+    AudioPlayer     # player com forma de onda real, extraída do buffer
     AudioRecorder   # MediaRecorder + upload de arquivo
     NarrativaForm   # formulário compartilhado entre criar e editar
     EmptyState / ErrorState / ProtectedRoute
-  layouts/          # MainLayout: navbar + Outlet + footer
+  layouts/          # MainLayout: masthead + Outlet + colofão
   pages/            # uma página por rota
   lib/
     supabase.js     # client (falha explícita se faltar env)
@@ -40,22 +42,74 @@ src/
     utils.js        # cn()
 supabase/
   schema.sql        # tabelas, RLS e storage
+design.md           # sistema de design travado — leia antes de mexer no visual
+tokens.css          # export portátil dos tokens (espelha o @theme)
 ```
+
+## Design
+
+**`design.md` na raiz é o sistema travado deste app. Leia antes de mexer em
+qualquer coisa visual.** Ele define gênero, paleta, tipografia, macroestrutura
+por tipo de página, movimento e estados de interação.
+
+Os tokens vivem no bloco `@theme` de `src/index.css` (não há
+`tailwind.config.js`; Tailwind 4 se configura pelo CSS). O `tokens.css` da raiz é
+a cópia portátil — mantenha os dois em sincronia.
+
+**A paleta padrão do Tailwind está desligada** (`--color-*: initial`). Não existe
+`stone-500` nem `emerald-600`: um utilitário assim simplesmente não gera CSS. As
+cores são `paper`/`paper-2`/`paper-3`, `ink`/`ink-2`/`muted`, `rule`/`rule-2`,
+`accent`, `flag` (erro) e `hold` (em revisão).
+
+Duas regras que valem a pena repetir:
+
+- **Nenhum par de cores abaixo de 4.5:1.** `muted` é o piso do sistema; abaixo
+  dele não há token de texto. O acervo trata de acessibilidade — falhar contraste
+  aqui é falhar no assunto.
+- **Nenhum estado é sinalizado só por cor.** Sempre cor + rótulo escrito.
 
 ## Convenções
 
 - Componentes de página: `export default`. Todo o resto: named export.
 - Estilização só com classes Tailwind; sem CSS modules ou styled-components.
-- Paleta: `emerald` como cor primária, `stone` para neutros. Cada seção do acervo
-  tem sua própria cor de destaque (ver o array `sections` em `src/pages/Home.jsx`).
-- Textos de interface em português (pt-BR).
+- Textos de interface em português (pt-BR), com aspas curvas, `—` e `…`.
 - Use o helper `cn()` de `src/lib/utils.js` para compor classes condicionais.
+- Formulário: sempre via `<Field>` (`src/components/ui/Field.jsx`), que amarra
+  rótulo, `aria-describedby` e mensagem de erro com altura reservada.
+
+## As duas metades do conteúdo
+
+1. **Ambiente de formação** (curado) — 4 eixos + 1 transversal, 13 cards, em
+   `src/lib/eixos.js` e `src/lib/cards.js`. Vem do material técnico *Entre
+   vozes, práticas e pertencimentos*, sobre os Capítulos 4 e 5 da dissertação de
+   Melânia Cristina Biasus (UERGS, 2026).
+2. **Acervo participativo** — narrativas enviadas pelo público, com áudio,
+   moderação e RLS no Supabase.
+
+**Antes de tocar em `src/lib/cards.js`, leia a nota ética no topo do arquivo.**
+Em resumo: excerto de grupo focal é literal, os códigos de anonimização
+(`GF-D01/P1`) ficam visíveis, e nenhum excerto aparece fora do card a que
+pertence.
+
+Identidade de eixo é **nome + ícone + cor, sempre juntos** — use
+`<MarcaDoEixo>`, não pinte um eixo à mão.
+
+## Ao adicionar um eixo ou um card
+
+- **Eixo:** entrada em `src/lib/eixos.js` + par de tokens `--color-eixo-N` /
+  `--color-eixo-N-soft` no `@theme` + entrada em `CLASSES`. As classes vão
+  escritas por extenso: o Tailwind não enxerga `text-${token}`.
+- **Card:** entrada em `src/lib/cards.js` com os campos do §5 do material.
+  `ativo: false` despublica sem excluir.
+
+`src/App.jsx` gera as rotas a partir das duas listas, e a Home renderiza os
+índices delas. Links órfãos já foram um bug recorrente aqui; o `NotFound` existe
+para pegá-los.
 
 ## Ao adicionar uma seção do acervo
 
-Toda rota nova precisa ser declarada em `src/App.jsx` **e** ter entrada
-correspondente no array `sections` de `src/pages/Home.jsx`. Links órfãos já foram
-um bug recorrente aqui — o `NotFound` existe para pegá-los.
+Acrescente a entrada em `src/lib/sections.js`. As seções continuam roteadas, mas
+saíram do menu principal quando os eixos passaram a ser o conteúdo central.
 
 ## Papéis e moderação
 

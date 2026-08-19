@@ -2,146 +2,165 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { Input } from '../components/ui/Input';
+import { Field } from '../components/ui/Field';
 import { Button } from '../components/ui/Button';
+import { ErrorState } from '../components/ErrorState';
 
 function Register() {
     const navigate = useNavigate();
-    const [data, setData] = useState({ name: '', email: '', password: '', password_confirmation: '' });
-    const [processing, setProcessing] = useState(false);
-    const [error, setError] = useState('');
-    const [success, setSuccess] = useState('');
+    const [dados, setDados] = useState({
+        name: '',
+        email: '',
+        password: '',
+        password_confirmation: '',
+    });
+    const [processando, setProcessando] = useState(false);
+    const [erro, setErro] = useState(null);
+    const [erroSenha, setErroSenha] = useState('');
+    const [confirmacao, setConfirmacao] = useState('');
 
-    const handleChange = (e) => {
+    const alterar = (e) => {
         const { name, value } = e.target;
-        setData(prev => ({ ...prev, [name]: value }));
+        setDados((d) => ({ ...d, [name]: value }));
+        if (name.startsWith('password')) setErroSenha('');
     };
 
-    const handleSubmit = async (e) => {
+    const enviar = async (e) => {
         e.preventDefault();
-        setProcessing(true);
-        setError('');
-        setSuccess('');
 
-        if (data.password !== data.password_confirmation) {
-            setError("As senhas não coincidem");
-            setProcessing(false);
+        if (dados.password !== dados.password_confirmation) {
+            setErroSenha('As duas senhas estão diferentes. Digite a mesma nos dois campos.');
             return;
         }
 
-        const { data: signUpData, error: authError } = await supabase.auth.signUp({
-            email: data.email,
-            password: data.password,
-            options: {
-                data: {
-                    name: data.name,
-                }
-            }
+        setProcessando(true);
+        setErro(null);
+        setConfirmacao('');
+
+        const { data, error } = await supabase.auth.signUp({
+            email: dados.email,
+            password: dados.password,
+            options: { data: { name: dados.name } },
         });
 
-        if (authError) {
-            setError(authError.message);
-            setProcessing(false);
+        if (error) {
+            setErro(error);
+            setProcessando(false);
             return;
         }
 
         // Com confirmação de e-mail ligada (padrão do Supabase) não vem sessão:
         // o usuário precisa clicar no link antes de conseguir entrar.
-        if (signUpData.session) {
+        if (data.session) {
             navigate('/dashboard', { replace: true });
             return;
         }
 
-        setSuccess(
-            'Conta criada! Enviamos um link de confirmação para o seu e-mail. ' +
-            'Confirme o cadastro para poder entrar.'
+        setConfirmacao(
+            'Conta criada. Enviamos um link de confirmação para o seu e-mail — ' +
+                'confirme o cadastro para poder entrar.'
         );
-        setProcessing(false);
+        setProcessando(false);
     };
 
     return (
-        <div className="flex-1 flex items-center justify-center p-4 py-12">
-            <div className="w-full max-w-md bg-white/70 backdrop-blur-xl border border-stone-200/50 p-8 rounded-3xl shadow-2xl shadow-stone-200/50">
-                <div className="text-center mb-8">
-                    <h2 className="text-3xl font-extrabold text-stone-900 tracking-tight">Criar Conta</h2>
-                    <p className="mt-2 text-stone-500">
-                        Já possui cadastro?{' '}
-                        <Link to="/login" className="font-semibold text-emerald-600 hover:text-emerald-500 transition-colors">
-                            Faça login
-                        </Link>
-                    </p>
-                </div>
-                
-                <form onSubmit={handleSubmit} className="space-y-5">
-                    {error && (
-                        <div className="bg-red-50/80 backdrop-blur-sm border border-red-200 text-red-600 px-4 py-3 rounded-xl text-sm" role="alert">
-                            {error}
-                        </div>
-                    )}
-                    {success && (
-                        <div className="bg-emerald-50/80 backdrop-blur-sm border border-emerald-200 text-emerald-600 px-4 py-3 rounded-xl text-sm" role="alert">
-                            {success}
-                        </div>
-                    )}
-                    
-                    <div className="space-y-4">
-                        <div>
-                            <label className="block text-sm font-medium text-stone-700 mb-1.5 ml-1">Nome Completo</label>
-                            <Input
-                                name="name"
-                                type="text"
-                                required
-                                value={data.name}
-                                onChange={handleChange}
-                                placeholder="Seu nome"
-                            />
-                        </div>
-                        <div>
-                            <label className="block text-sm font-medium text-stone-700 mb-1.5 ml-1">E-mail</label>
-                            <Input
-                                name="email"
-                                type="email"
-                                required
-                                value={data.email}
-                                onChange={handleChange}
-                                placeholder="seu@email.com"
-                            />
-                        </div>
-                        <div>
-                            <label className="block text-sm font-medium text-stone-700 mb-1.5 ml-1">Senha</label>
-                            <Input
-                                name="password"
-                                type="password"
-                                required
-                                value={data.password}
-                                onChange={handleChange}
-                                placeholder="••••••••"
-                            />
-                        </div>
-                        <div>
-                            <label className="block text-sm font-medium text-stone-700 mb-1.5 ml-1">Confirmar Senha</label>
-                            <Input
-                                name="password_confirmation"
-                                type="password"
-                                required
-                                value={data.password_confirmation}
-                                onChange={handleChange}
-                                placeholder="••••••••"
-                            />
-                        </div>
-                    </div>
+        <div className="mx-auto w-full max-w-lg px-gutter py-section">
+            <h1 className="font-display text-2xl font-semibold text-ink">Criar conta</h1>
+            <p className="mt-2 text-ink-2">
+                Já tem cadastro?{' '}
+                <Link to="/login" className="link-type">
+                    Entrar
+                </Link>
+                .
+            </p>
 
-                    <div className="pt-2">
-                        <Button
-                            type="submit"
-                            size="lg"
-                            className="w-full"
-                            isLoading={processing}
-                        >
-                            Finalizar Cadastro
-                        </Button>
+            <form onSubmit={enviar} className="mt-10">
+                {erro && (
+                    <div className="mb-6">
+                        <ErrorState error={erro} />
                     </div>
-                </form>
-            </div>
+                )}
+
+                {confirmacao && (
+                    <p
+                        className="mb-6 rounded-edge border border-accent bg-accent-soft px-4 py-3 text-sm text-ink"
+                        role="status"
+                    >
+                        <span className="label-caps block text-accent">Conta criada</span>
+                        <span className="mt-1 block">{confirmacao}</span>
+                    </p>
+                )}
+
+                <Field
+                    label="Nome"
+                    hint="Aparece junto das narrativas que você não marcar como anônimas."
+                    required
+                >
+                    {({ id, describedBy, required }) => (
+                        <Input
+                            id={id}
+                            name="name"
+                            type="text"
+                            autoComplete="name"
+                            aria-describedby={describedBy}
+                            required={required}
+                            value={dados.name}
+                            onChange={alterar}
+                        />
+                    )}
+                </Field>
+
+                <Field label="E-mail" required>
+                    {({ id, required }) => (
+                        <Input
+                            id={id}
+                            name="email"
+                            type="email"
+                            autoComplete="email"
+                            required={required}
+                            value={dados.email}
+                            onChange={alterar}
+                            placeholder="voce@exemplo.br"
+                        />
+                    )}
+                </Field>
+
+                <Field label="Senha" hint="Ao menos 6 caracteres." required>
+                    {({ id, describedBy, required }) => (
+                        <Input
+                            id={id}
+                            name="password"
+                            type="password"
+                            autoComplete="new-password"
+                            aria-describedby={describedBy}
+                            minLength={6}
+                            required={required}
+                            value={dados.password}
+                            onChange={alterar}
+                        />
+                    )}
+                </Field>
+
+                <Field label="Repita a senha" error={erroSenha} required>
+                    {({ id, describedBy, invalid, required }) => (
+                        <Input
+                            id={id}
+                            name="password_confirmation"
+                            type="password"
+                            autoComplete="new-password"
+                            aria-describedby={describedBy}
+                            aria-invalid={invalid || undefined}
+                            required={required}
+                            value={dados.password_confirmation}
+                            onChange={alterar}
+                        />
+                    )}
+                </Field>
+
+                <Button type="submit" size="lg" className="mt-4 w-full" isLoading={processando}>
+                    Criar conta
+                </Button>
+            </form>
         </div>
     );
 }

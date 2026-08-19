@@ -1,13 +1,18 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Send, Save } from 'lucide-react';
 import { secoesDoAcervo } from '../lib/sections';
 import { useAuth } from '../contexts/auth';
-import { criarNarrativa, atualizarNarrativa, enviarAudio, removerAudio } from '../lib/narrativas';
+import {
+    criarNarrativa,
+    atualizarNarrativa,
+    enviarAudio,
+    removerAudio,
+} from '../lib/narrativas';
 import { Input } from './ui/Input';
 import { Textarea } from './ui/Textarea';
 import { Select } from './ui/Select';
 import { Button } from './ui/Button';
+import { Field } from './ui/Field';
 import { AudioRecorder } from './AudioRecorder';
 import { ErrorState } from './ErrorState';
 
@@ -30,19 +35,28 @@ export const NarrativaForm = ({ narrativa }) => {
     const [audioBlob, setAudioBlob] = useState(null);
     const [enviando, setEnviando] = useState(null); // 'rascunho' | 'em_revisao'
     const [erro, setErro] = useState(null);
+    const [erroTitulo, setErroTitulo] = useState('');
+    const [erroRelato, setErroRelato] = useState('');
 
     const alterar = (e) => {
         const { name, value, type, checked } = e.target;
         setForm((f) => ({ ...f, [name]: type === 'checkbox' ? checked : value }));
+        if (name === 'titulo') setErroTitulo('');
+        if (name === 'conteudo') setErroRelato('');
     };
 
+    const secaoAtual = secoesDoAcervo.find((s) => s.path === `/${form.secao}`);
+
     const submeter = async (status) => {
+        setErroTitulo('');
+        setErroRelato('');
+
         if (!form.titulo.trim()) {
-            setErro(new Error('Dê um título à sua narrativa.'));
+            setErroTitulo('A narrativa precisa de um título para ser encontrada no acervo.');
             return;
         }
         if (!form.conteudo.trim() && !audioBlob && !narrativa?.audio_path) {
-            setErro(new Error('Escreva um relato ou grave um áudio.'));
+            setErroRelato('Não há relato para enviar. Escreva um texto ou grave um áudio.');
             return;
         }
 
@@ -89,91 +103,103 @@ export const NarrativaForm = ({ narrativa }) => {
     };
 
     return (
-        <form onSubmit={(e) => e.preventDefault()} className="space-y-6">
-            {erro && <ErrorState error={erro} />}
+        <form onSubmit={(e) => e.preventDefault()}>
+            {erro && (
+                <div className="mb-8">
+                    <ErrorState error={erro} />
+                </div>
+            )}
 
-            <div>
-                <label htmlFor="titulo" className="block text-sm font-medium text-stone-700 mb-1.5 ml-1">
-                    Título
-                </label>
-                <Input
-                    id="titulo"
-                    name="titulo"
-                    value={form.titulo}
-                    onChange={alterar}
-                    placeholder="Um título para sua narrativa"
-                    maxLength={160}
-                />
-            </div>
+            <Field label="Título" error={erroTitulo} required>
+                {({ id, describedBy, invalid, required }) => (
+                    <Input
+                        id={id}
+                        name="titulo"
+                        value={form.titulo}
+                        onChange={alterar}
+                        aria-describedby={describedBy}
+                        aria-invalid={invalid || undefined}
+                        required={required}
+                        maxLength={160}
+                        placeholder="Um título para sua narrativa"
+                    />
+                )}
+            </Field>
 
-            <div>
-                <label htmlFor="secao" className="block text-sm font-medium text-stone-700 mb-1.5 ml-1">
-                    Seção
-                </label>
-                <Select id="secao" name="secao" value={form.secao} onChange={alterar}>
-                    {secoesDoAcervo.map((s) => (
-                        <option key={s.path} value={s.path.slice(1)}>
-                            {s.title}
-                        </option>
-                    ))}
-                </Select>
-                <p className="mt-1.5 ml-1 text-xs text-stone-500">
-                    {secoesDoAcervo.find((s) => s.path === `/${form.secao}`)?.description}
-                </p>
-            </div>
+            <Field label="Seção" hint={secaoAtual?.description}>
+                {({ id, describedBy }) => (
+                    <Select
+                        id={id}
+                        name="secao"
+                        value={form.secao}
+                        onChange={alterar}
+                        aria-describedby={describedBy}
+                    >
+                        {secoesDoAcervo.map((s) => (
+                            <option key={s.path} value={s.path.slice(1)}>
+                                {s.title}
+                            </option>
+                        ))}
+                    </Select>
+                )}
+            </Field>
 
-            <div>
-                <label htmlFor="conteudo" className="block text-sm font-medium text-stone-700 mb-1.5 ml-1">
-                    Seu relato
-                </label>
-                <Textarea
-                    id="conteudo"
-                    name="conteudo"
-                    value={form.conteudo}
-                    onChange={alterar}
-                    placeholder="Conte sua experiência com suas próprias palavras…"
-                />
-            </div>
+            <Field
+                label="Seu relato"
+                error={erroRelato}
+                hint="Pode ficar em branco se você enviar áudio."
+            >
+                {({ id, describedBy, invalid }) => (
+                    <Textarea
+                        id={id}
+                        name="conteudo"
+                        value={form.conteudo}
+                        onChange={alterar}
+                        aria-describedby={describedBy}
+                        aria-invalid={invalid || undefined}
+                        placeholder="Conte sua experiência com suas próprias palavras…"
+                    />
+                )}
+            </Field>
 
-            <div>
-                <span className="block text-sm font-medium text-stone-700 mb-1.5 ml-1">
-                    Áudio
-                </span>
+            <div className="mt-2 flex flex-col gap-1.5">
+                <span className="font-body text-sm font-medium text-ink">Áudio</span>
                 <AudioRecorder onChange={setAudioBlob} disabled={Boolean(enviando)} />
                 {editando && narrativa.audio_path && !audioBlob && (
-                    <p className="mt-2 ml-1 text-xs text-stone-500">
-                        Já existe um áudio nesta narrativa. Gravar ou enviar outro substitui o atual.
+                    <p className="mt-2 text-xs text-muted">
+                        Já existe um áudio nesta narrativa. Gravar ou enviar outro
+                        substitui o atual.
                     </p>
                 )}
             </div>
 
-            <label className="flex items-start gap-3 rounded-xl border border-stone-200 bg-white/50 p-4 cursor-pointer">
+            <label className="mt-8 flex cursor-pointer items-start gap-3 border-y border-rule py-5">
                 <input
                     type="checkbox"
                     name="anonima"
                     checked={form.anonima}
                     onChange={alterar}
-                    className="mt-0.5 h-4 w-4 rounded border-stone-300 text-emerald-600 focus:ring-emerald-500"
+                    className="mt-1 h-4 w-4 shrink-0 accent-accent"
                 />
                 <span className="text-sm">
-                    <span className="font-medium text-stone-800">Publicar anonimamente</span>
-                    <span className="block text-stone-500">
-                        Seu nome não será gravado junto da narrativa. Só você continuará
+                    <span className="block font-medium text-ink">
+                        Publicar anonimamente
+                    </span>
+                    <span className="measure mt-1 block text-ink-2">
+                        Seu nome não fica gravado junto da narrativa. Só você continua
                         vendo-a no seu painel.
                     </span>
                 </span>
             </label>
 
-            <div className="flex flex-col sm:flex-row gap-3 pt-2">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Button
                     type="button"
                     size="lg"
-                    className="flex-1"
                     isLoading={enviando === 'em_revisao'}
                     disabled={Boolean(enviando)}
                     onClick={() => submeter('em_revisao')}
                 >
-                    <Send className="h-4 w-4 mr-2" />
                     Enviar para revisão
                 </Button>
                 <Button
@@ -184,7 +210,6 @@ export const NarrativaForm = ({ narrativa }) => {
                     disabled={Boolean(enviando)}
                     onClick={() => submeter('rascunho')}
                 >
-                    <Save className="h-4 w-4 mr-2" />
                     Salvar rascunho
                 </Button>
             </div>

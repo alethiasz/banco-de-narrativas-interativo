@@ -2,28 +2,70 @@ import React from 'react';
 import { cn } from '../../lib/utils';
 import { Loader2 } from 'lucide-react';
 
-export const Button = React.forwardRef(({ className, variant = 'default', size = 'default', isLoading, children, ...props }, ref) => {
-    return (
+/**
+ * Voz de CTA do sistema (design.md § Voz de CTA): retangular, raio de 2px,
+ * nunca pílula, nunca gradiente.
+ *
+ * - `solid`   preenchimento de tinta — um por tela
+ * - `outline` fio capilar
+ * - `quiet`   sem caixa, para ações secundárias em linha
+ * - `risco`   ação destrutiva; a cor vem acompanhada do rótulo, nunca sozinha
+ */
+const VARIANTES = {
+    solid:
+        'bg-ink text-paper border border-ink hover:bg-ink-2 hover:border-ink-2',
+    outline:
+        'bg-transparent text-ink border border-rule hover:bg-paper-2 hover:border-ink-2',
+    quiet:
+        'bg-transparent text-ink-2 border border-transparent hover:bg-paper-2 hover:text-ink',
+    risco:
+        'bg-transparent text-flag border border-flag hover:bg-flag-soft',
+};
+
+const TAMANHOS = {
+    sm: 'h-9 px-3 text-xs',
+    md: 'h-11 px-4 text-sm',
+    lg: 'h-12 px-6 text-sm',
+};
+
+export const Button = React.forwardRef(
+    (
+        {
+            className,
+            variant = 'solid',
+            size = 'md',
+            isLoading = false,
+            disabled = false,
+            children,
+            ...props
+        },
+        ref
+    ) => (
         <button
             ref={ref}
-            disabled={isLoading}
+            disabled={disabled || isLoading}
+            aria-disabled={disabled || isLoading || undefined}
+            aria-busy={isLoading || undefined}
             className={cn(
-                "inline-flex items-center justify-center whitespace-nowrap rounded-xl text-sm font-medium ring-offset-white transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-95 shadow-sm",
-                {
-                    'bg-emerald-600 text-white hover:bg-emerald-700 hover:shadow-md': variant === 'default',
-                    'bg-white text-stone-900 border border-stone-200 hover:bg-stone-50 hover:text-stone-900': variant === 'outline',
-                    'bg-transparent text-stone-900 hover:bg-stone-100 shadow-none': variant === 'ghost',
-                    'h-10 px-4 py-2': size === 'default',
-                    'h-9 rounded-md px-3': size === 'sm',
-                    'h-12 rounded-xl px-8 text-base': size === 'lg',
-                },
+                'inline-flex items-center justify-center gap-2 rounded-edge',
+                'font-body font-medium no-wrap-label',
+                // A borda existe em todos os estados, inclusive no `quiet`
+                // (transparente): trocar espessura desloca o layout.
+                'border',
+                // Só as propriedades que mudam — nunca `transition-all`.
+                'transition-[background-color,border-color,color,transform]',
+                'duration-(--duration-short) ease-out',
+                'active:translate-y-px',
+                'disabled:opacity-55 disabled:pointer-events-none',
+                VARIANTES[variant],
+                TAMANHOS[size],
                 className
             )}
             {...props}
         >
-            {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {isLoading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
             {children}
         </button>
-    );
-});
+    )
+);
 Button.displayName = 'Button';

@@ -1,5 +1,4 @@
 import React from 'react';
-import { AlertTriangle } from 'lucide-react';
 
 /** Traduz as falhas mais comuns; o resto cai na mensagem original. */
 function mensagemLegivel(error) {
@@ -17,15 +16,16 @@ function mensagemLegivel(error) {
     return bruta;
 }
 
+/**
+ * Faixa de erro: fio capilar em toda a volta, não tarja grossa de um lado.
+ * O rótulo escrito carrega o sinal; a cor apenas reforça.
+ */
 export const ErrorState = ({ error }) => (
     <div
-        className="bg-red-50/80 backdrop-blur-sm border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm flex items-start gap-3"
+        className="rounded-edge border border-flag bg-flag-soft px-4 py-3 text-sm"
         role="alert"
     >
-        <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5" />
-        <div>
-            <p className="font-semibold">Algo deu errado</p>
-            <p className="text-red-600">{mensagemLegivel(error)}</p>
-        </div>
+        <p className="label-caps text-flag">Erro</p>
+        <p className="measure mt-1 text-ink">{mensagemLegivel(error)}</p>
     </div>
 );

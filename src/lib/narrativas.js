@@ -2,24 +2,66 @@ import { supabase } from './supabase';
 
 export const BUCKET = 'narrativas';
 
+/**
+ * `tone` é um nome semântico, não uma classe: quem renderiza decide como
+ * pintar. Ver o mapa em src/components/ui/Badge.jsx.
+ */
 export const STATUS = {
-    rascunho: { label: 'Rascunho', className: 'bg-stone-100 text-stone-600' },
-    em_revisao: { label: 'Em revisão', className: 'bg-amber-100 text-amber-700' },
-    publicada: { label: 'Publicada', className: 'bg-emerald-100 text-emerald-700' },
-    rejeitada: { label: 'Rejeitada', className: 'bg-red-100 text-red-700' },
+    rascunho: { label: 'Rascunho', tone: 'neutro' },
+    em_revisao: { label: 'Em revisão', tone: 'espera' },
+    publicada: { label: 'Publicada', tone: 'acento' },
+    rejeitada: { label: 'Rejeitada', tone: 'alerta' },
 };
 
 /** Narrativas publicadas de uma seção — visível para qualquer visitante. */
 export async function listarPublicadas(secao) {
     const { data, error } = await supabase
         .from('narrativas')
-        .select('id, titulo, conteudo, secao, anonima, autor_nome, criado_em')
+        .select('id, titulo, conteudo, secao, anonima, autor_nome, audio_path, criado_em')
         .eq('secao', secao)
         .eq('status', 'publicada')
         .order('criado_em', { ascending: false });
 
     if (error) throw error;
     return data;
+}
+
+/**
+ * As últimas narrativas publicadas, de qualquer seção — a superfície de
+ * descoberta da Home. `audio_path` vem junto para a listagem poder marcar
+ * quais têm relato falado sem uma segunda ida ao banco.
+ */
+export async function listarUltimasPublicadas(limite = 3) {
+    const { data, error } = await supabase
+        .from('narrativas')
+        .select('id, titulo, conteudo, secao, anonima, autor_nome, audio_path, criado_em')
+        .eq('status', 'publicada')
+        .order('criado_em', { ascending: false })
+        .limit(limite);
+
+    if (error) throw error;
+    return data;
+}
+
+/**
+ * Quantas narrativas publicadas há em cada seção, para o índice da Home.
+ *
+ * Uma query só, trazendo apenas a coluna `secao` — o PostgREST não agrupa, então
+ * a contagem é feita aqui. O índice mostra número real ou não mostra número
+ * nenhum; nunca um placeholder que pareça dado.
+ */
+export async function contarPublicadasPorSecao() {
+    const { data, error } = await supabase
+        .from('narrativas')
+        .select('secao')
+        .eq('status', 'publicada');
+
+    if (error) throw error;
+
+    return data.reduce((acc, { secao }) => {
+        acc[secao] = (acc[secao] ?? 0) + 1;
+        return acc;
+    }, {});
 }
 
 /** Uma narrativa pelo id. RLS decide se o leitor pode vê-la. */

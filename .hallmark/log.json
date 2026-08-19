@@ -1,0 +1,16 @@
+[
+  {
+    "date": "2026-08-19",
+    "scope": "app",
+    "genre": "editorial",
+    "macrostructure": "Index-First + Long Document",
+    "theme": "custom",
+    "theme_axes": "light / roman-serif / chromatic-green ~155°",
+    "vibe": "arquivo institucional, papel quente, escuta",
+    "nav": "N6 newspaper masthead",
+    "footer": "Ft4 dense colophon",
+    "enrichment": "none",
+    "design_system": "design.md",
+    "brief": "Banco de Narrativas Interativo · acervo de narrativas sobre inclusão e acessibilidade no ambiente educacional"
+  }
+]

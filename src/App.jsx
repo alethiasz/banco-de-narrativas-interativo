@@ -5,10 +5,13 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { MainLayout } from './layouts/MainLayout';
 import { PageSpinner } from './components/ui/Spinner';
 import { secoesDoAcervo } from './lib/sections';
+import { eixos } from './lib/eixos';
 
 // Carregadas sob demanda: o primeiro acesso não paga pelo painel nem pelo
 // formulário de envio, que a maioria dos visitantes nunca abre.
 const Home = lazy(() => import('./pages/Home'));
+const Eixo = lazy(() => import('./pages/Eixo'));
+const Busca = lazy(() => import('./pages/Busca'));
 const Login = lazy(() => import('./pages/Login'));
 const Register = lazy(() => import('./pages/Register'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
@@ -30,6 +33,18 @@ function App() {
               <Route path="/" element={<Home />} />
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
+
+              {/* Eixos do Produto Educacional — gerados a partir de
+                  src/lib/eixos.js, do mesmo jeito que as seções do acervo. */}
+              {eixos.map((eixo) => (
+                <Route
+                  key={eixo.id}
+                  path={eixo.path}
+                  element={<Eixo eixoId={eixo.id} />}
+                />
+              ))}
+
+              <Route path="/busca" element={<Busca />} />
 
               {/* Seções do acervo — geradas a partir de src/lib/sections.js */}
               {secoesDoAcervo.map((secao) => (

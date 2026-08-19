@@ -1,89 +1,96 @@
 import React from 'react';
-import { Settings, ExternalLink } from 'lucide-react';
 import { problemaDeConfiguracao, urlConfigurada, urlSugerida } from '../lib/supabase';
 
 const Passo = ({ numero, titulo, children }) => (
-    <li className="flex gap-4">
-        <span className="shrink-0 h-7 w-7 rounded-full bg-emerald-100 text-emerald-700 font-bold text-sm flex items-center justify-center">
+    <li className="grid grid-cols-[1.5rem_1fr] gap-x-4 border-b border-rule-2 py-6">
+        <span className="font-mono text-xs text-muted" aria-hidden="true">
             {numero}
         </span>
-        <div className="pt-0.5">
-            <p className="font-semibold text-stone-800">{titulo}</p>
-            <div className="text-stone-600 text-sm mt-1 space-y-2">{children}</div>
+        <div>
+            <p className="font-display text-md font-semibold text-ink">{titulo}</p>
+            <div className="measure mt-2 space-y-3 text-sm text-ink-2">{children}</div>
         </div>
     </li>
 );
 
+/** Bloco de código com moldura tipográfica — sem cromo de janela desenhado. */
 const Codigo = ({ children }) => (
-    <pre className="bg-stone-900 text-stone-100 rounded-xl p-3 text-xs overflow-x-auto">
+    <pre className="overflow-x-auto rounded-edge border border-rule bg-paper-2 p-3 font-mono text-xs text-ink">
         <code>{children}</code>
     </pre>
+);
+
+const Termo = ({ children }) => (
+    <code className="rounded-edge bg-paper-3 px-1 py-0.5 font-mono text-xs text-ink">
+        {children}
+    </code>
 );
 
 /**
  * Mostrada no lugar do app quando falta configuração do Supabase. É a primeira
  * coisa que alguém vê ao clonar o projeto, então explica o caminho inteiro.
+ *
+ * Fica fora do MainLayout: sem Supabase não há sessão, então não há navbar.
  */
 function ConfiguracaoNecessaria() {
     const urlInvalida = problemaDeConfiguracao === 'url-invalida';
     const urlComCaminho = problemaDeConfiguracao === 'url-com-caminho';
 
     return (
-        <div className="min-h-screen bg-stone-50 flex items-center justify-center p-4 py-12">
-            <div className="w-full max-w-xl">
-                <div className="bg-amber-100 w-14 h-14 rounded-2xl flex items-center justify-center mb-6">
-                    <Settings className="h-7 w-7 text-amber-600" />
-                </div>
-
-                <h1 className="text-3xl font-extrabold text-stone-900 tracking-tight mb-3">
+        <div className="min-h-dvh bg-paper">
+            <div className="mx-auto w-full max-w-2xl px-gutter py-section">
+                <p className="label-caps text-muted">Configuração</p>
+                <h1 className="mt-2 font-display text-display-s font-semibold text-ink">
                     Falta configurar o Supabase
                 </h1>
 
                 {urlComCaminho ? (
-                    <div className="mb-8 space-y-3">
-                        <p className="text-stone-600">
-                            A <code className="text-sm bg-stone-200 px-1.5 py-0.5 rounded">VITE_SUPABASE_URL</code>{' '}
-                            tem um caminho a mais. Parece que foi copiado o endpoint da API REST
-                            em vez da <strong>Project URL</strong> — o cliente monta os caminhos
-                            sozinho, então a chamada acaba virando algo como{' '}
-                            <code className="text-xs bg-stone-200 px-1.5 py-0.5 rounded">/rest/v1/auth/v1/signup</code>.
+                    <div className="mt-6 space-y-4">
+                        <p className="measure text-md text-ink-2">
+                            A <Termo>VITE_SUPABASE_URL</Termo> tem um caminho a mais.
+                            Parece que foi copiado o endpoint da API REST em vez da{' '}
+                            <strong className="text-ink">Project URL</strong> — o cliente
+                            monta os caminhos sozinho, então a chamada acaba virando algo
+                            como <Termo>/rest/v1/auth/v1/signup</Termo>.
                         </p>
-                        <div className="rounded-xl border border-stone-200 overflow-hidden text-sm">
-                            <div className="flex gap-3 px-4 py-2.5 bg-red-50 border-b border-stone-200">
-                                <span className="font-semibold text-red-700 shrink-0">está:</span>
-                                <code className="text-red-700 break-all">{urlConfigurada}</code>
+                        <dl className="border-y border-rule text-sm">
+                            <div className="flex gap-3 border-b border-rule-2 py-2.5">
+                                <dt className="label-caps shrink-0 pt-1 text-flag">Está</dt>
+                                <dd className="min-w-0 break-all font-mono text-xs text-ink">
+                                    {urlConfigurada}
+                                </dd>
                             </div>
-                            <div className="flex gap-3 px-4 py-2.5 bg-emerald-50">
-                                <span className="font-semibold text-emerald-700 shrink-0">use:</span>
-                                <code className="text-emerald-700 break-all">{urlSugerida}</code>
+                            <div className="flex gap-3 py-2.5">
+                                <dt className="label-caps shrink-0 pt-1 text-accent">Use</dt>
+                                <dd className="min-w-0 break-all font-mono text-xs text-ink">
+                                    {urlSugerida}
+                                </dd>
                             </div>
-                        </div>
+                        </dl>
                     </div>
                 ) : urlInvalida ? (
-                    <p className="text-stone-600 mb-8">
-                        A variável <code className="text-sm bg-stone-200 px-1.5 py-0.5 rounded">VITE_SUPABASE_URL</code>{' '}
-                        não é uma URL válida (valor atual:{' '}
-                        <span className="text-red-600">&quot;{urlConfigurada}&quot;</span>). Ela precisa
-                        começar com <code className="text-sm bg-stone-200 px-1.5 py-0.5 rounded">https://</code>.
+                    <p className="measure mt-6 text-md text-ink-2">
+                        A variável <Termo>VITE_SUPABASE_URL</Termo> não é uma URL válida
+                        (valor atual: <Termo>{urlConfigurada}</Termo>). Ela precisa
+                        começar com <Termo>https://</Termo>.
                     </p>
                 ) : (
-                    <p className="text-stone-600 mb-8">
-                        O aplicativo guarda as narrativas no Supabase. Faltam as credenciais
-                        do seu projeto — leva uns dois minutos.
+                    <p className="measure mt-6 text-md text-ink-2">
+                        O aplicativo guarda as narrativas no Supabase. Faltam as
+                        credenciais do seu projeto — leva uns dois minutos.
                     </p>
                 )}
 
-                <ol className="space-y-6 bg-white border border-stone-200 rounded-2xl p-6">
+                <ol className="mt-10 border-t border-ink">
                     <Passo numero="1" titulo="Crie um projeto no Supabase">
                         <p>
                             <a
                                 href="https://supabase.com/dashboard"
                                 target="_blank"
                                 rel="noreferrer"
-                                className="text-emerald-600 font-medium hover:text-emerald-700 inline-flex items-center gap-1"
+                                className="link-type"
                             >
                                 supabase.com/dashboard
-                                <ExternalLink className="h-3 w-3" />
                             </a>{' '}
                             — o plano gratuito basta.
                         </p>
@@ -91,35 +98,34 @@ function ConfiguracaoNecessaria() {
 
                     <Passo numero="2" titulo="Copie as credenciais para o .env">
                         <p>
-                            No painel do projeto, vá em <strong>Settings → API</strong> e copie a
-                            <em> Project URL</em> e a <em>anon public key</em> para o arquivo{' '}
-                            <code className="text-xs bg-stone-200 px-1.5 py-0.5 rounded">.env</code>{' '}
-                            na raiz:
+                            No painel do projeto, vá em{' '}
+                            <strong className="text-ink">Settings → API</strong> e copie a{' '}
+                            <em>Project URL</em> e a <em>anon public key</em> para o
+                            arquivo <Termo>.env</Termo> na raiz:
                         </p>
                         <Codigo>{`VITE_SUPABASE_URL=https://xxxxx.supabase.co
-VITE_SUPABASE_ANON_KEY=eyJhbGci...`}</Codigo>
+VITE_SUPABASE_ANON_KEY=eyJhbGci…`}</Codigo>
                     </Passo>
 
                     <Passo numero="3" titulo="Crie as tabelas">
                         <p>
-                            Ainda no painel, abra o <strong>SQL Editor</strong> e execute o
-                            conteúdo de{' '}
-                            <code className="text-xs bg-stone-200 px-1.5 py-0.5 rounded">supabase/schema.sql</code>.
+                            Ainda no painel, abra o{' '}
+                            <strong className="text-ink">SQL Editor</strong> e execute o
+                            conteúdo de <Termo>supabase/schema.sql</Termo>.
                         </p>
                     </Passo>
 
                     <Passo numero="4" titulo="Reinicie o servidor">
                         <p>
-                            O Vite lê o <code className="text-xs bg-stone-200 px-1.5 py-0.5 rounded">.env</code>{' '}
-                            só na inicialização — salvar o arquivo não basta.
+                            O Vite lê o <Termo>.env</Termo> só na inicialização — salvar o
+                            arquivo não basta.
                         </p>
                         <Codigo>npm run dev</Codigo>
                     </Passo>
                 </ol>
 
-                <p className="text-sm text-stone-500 mt-6">
-                    O passo a passo completo também está no{' '}
-                    <code className="text-xs bg-stone-200 px-1.5 py-0.5 rounded">README.md</code>.
+                <p className="mt-8 text-sm text-muted">
+                    O passo a passo completo também está no <Termo>README.md</Termo>.
                 </p>
             </div>
         </div>
