@@ -3,19 +3,22 @@ import { createClient } from '@supabase/supabase-js';
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-const AJUDA =
-    'Copie `.env.example` para `.env` e preencha VITE_SUPABASE_URL e ' +
-    'VITE_SUPABASE_ANON_KEY com as credenciais do seu projeto ' +
-    '(Supabase Dashboard → Settings → API). Reinicie o servidor depois de editar o .env.';
+/**
+ * Por que não lançar um erro aqui: um throw no carregamento do módulo impede o
+ * React de montar, e o usuário vê uma tela branca com a explicação escondida no
+ * console. Em vez disso o main.jsx checa esta flag e mostra a tela de setup.
+ */
+export const configuracaoOk =
+    Boolean(supabaseUrl && supabaseAnonKey) && /^https?:\/\//.test(supabaseUrl);
 
-if (!supabaseUrl || !supabaseAnonKey) {
-    throw new Error(`Supabase não configurado. ${AJUDA}`);
-}
+export const problemaDeConfiguracao = !supabaseUrl || !supabaseAnonKey
+    ? 'faltando'
+    : !/^https?:\/\//.test(supabaseUrl)
+        ? 'url-invalida'
+        : null;
 
-if (!/^https?:\/\//.test(supabaseUrl)) {
-    throw new Error(
-        `VITE_SUPABASE_URL não é uma URL válida (recebido: "${supabaseUrl}"). ${AJUDA}`
-    );
-}
+export const urlConfigurada = supabaseUrl;
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+export const supabase = configuracaoOk
+    ? createClient(supabaseUrl, supabaseAnonKey)
+    : null;
