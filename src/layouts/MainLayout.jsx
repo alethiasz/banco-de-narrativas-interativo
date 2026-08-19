@@ -1,11 +1,11 @@
 import React from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
-import { BookOpen, LogOut, User as UserIcon } from 'lucide-react';
+import { useAuth } from '../contexts/auth';
+import { BookOpen, LogOut, Mic, ShieldCheck } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 
 export const MainLayout = () => {
-    const { user, signOut } = useAuth();
+    const { user, ehModerador, signOut } = useAuth();
     const location = useLocation();
 
     return (
@@ -38,6 +38,21 @@ export const MainLayout = () => {
                             <>
                                 <Link to="/dashboard" className="text-sm font-medium text-stone-600 hover:text-stone-900 transition-colors hidden sm:block">
                                     Painel
+                                </Link>
+                                <Link to="/minhas-narrativas" className="text-sm font-medium text-stone-600 hover:text-stone-900 transition-colors hidden md:block">
+                                    Minhas Narrativas
+                                </Link>
+                                {ehModerador && (
+                                    <Link to="/moderacao" className="text-sm font-medium text-amber-700 hover:text-amber-800 transition-colors hidden md:flex items-center gap-1.5">
+                                        <ShieldCheck className="h-4 w-4" />
+                                        Moderação
+                                    </Link>
+                                )}
+                                <Link to="/envie-sua-voz" className="hidden sm:block">
+                                    <Button size="sm">
+                                        <Mic className="h-4 w-4 mr-1.5" />
+                                        Enviar
+                                    </Button>
                                 </Link>
                                 <div className="flex items-center gap-2 pl-4 border-l border-stone-200">
                                     <div className="h-8 w-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 font-bold uppercase">

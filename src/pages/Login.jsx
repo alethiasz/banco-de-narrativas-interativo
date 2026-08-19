@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { Input } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
 
 function Login() {
     const navigate = useNavigate();
+    const location = useLocation();
+    // ProtectedRoute guarda a rota de origem — volta para lá após entrar
+    const destino = location.state?.from?.pathname || '/dashboard';
     const [data, setData] = useState({ email: '', password: '' });
     const [processing, setProcessing] = useState(false);
     const [error, setError] = useState('');
@@ -29,7 +32,7 @@ function Login() {
             setError(error.message);
             setProcessing(false);
         } else {
-            navigate('/dashboard');
+            navigate(destino, { replace: true });
         }
     };
 

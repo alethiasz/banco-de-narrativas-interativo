@@ -1,18 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
-import { BookText, Users, Map, FileText, Share2, Mic } from 'lucide-react';
+import { sections } from '../lib/sections';
 
 function Home() {
-    const sections = [
-        { path: '/narrativas-de-si', title: 'Narrativas de Si', description: 'Depoimentos íntimos e pessoais de estudantes com NEE.', icon: BookText, color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'group-hover:border-emerald-300' },
-        { path: '/narrativas-sobre-si', title: 'Narrativas Sobre Si', description: 'Relatos de docentes, colegas e equipe NAPNE.', icon: Users, color: 'text-blue-600', bg: 'bg-blue-50', border: 'group-hover:border-blue-300' },
-        { path: '/cartografias', title: 'Cartografias', description: 'Mapeamentos e análises discursivas detalhadas das falas.', icon: Map, color: 'text-amber-600', bg: 'bg-amber-50', border: 'group-hover:border-amber-300' },
-        { path: '/dispositivos', title: 'Dispositivos', description: 'Leis, Instruções Normativas e Políticas de Inclusão.', icon: FileText, color: 'text-purple-600', bg: 'bg-purple-50', border: 'group-hover:border-purple-300' },
-        { path: '/materiais', title: 'Materiais Didáticos', description: 'Recursos inclusivos e adaptados para compartilhamento.', icon: Share2, color: 'text-rose-600', bg: 'bg-rose-50', border: 'group-hover:border-rose-300' },
-        { path: '/envie-sua-voz', title: 'Envie sua Voz', description: 'Contribua com sua própria narrativa para o banco.', icon: Mic, color: 'text-indigo-600', bg: 'bg-indigo-50', border: 'group-hover:border-indigo-300' },
-    ];
-
     return (
         <div className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-24">
             

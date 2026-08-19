@@ -28,7 +28,7 @@ function Register() {
             return;
         }
 
-        const { error: authError } = await supabase.auth.signUp({
+        const { data: signUpData, error: authError } = await supabase.auth.signUp({
             email: data.email,
             password: data.password,
             options: {
@@ -40,10 +40,21 @@ function Register() {
 
         if (authError) {
             setError(authError.message);
-        } else {
-            setSuccess("Conta criada com sucesso! Você já pode fazer login.");
-            setTimeout(() => navigate('/login'), 3000);
+            setProcessing(false);
+            return;
         }
+
+        // Com confirmação de e-mail ligada (padrão do Supabase) não vem sessão:
+        // o usuário precisa clicar no link antes de conseguir entrar.
+        if (signUpData.session) {
+            navigate('/dashboard', { replace: true });
+            return;
+        }
+
+        setSuccess(
+            'Conta criada! Enviamos um link de confirmação para o seu e-mail. ' +
+            'Confirme o cadastro para poder entrar.'
+        );
         setProcessing(false);
     };
 

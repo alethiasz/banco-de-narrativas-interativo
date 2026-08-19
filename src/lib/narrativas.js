@@ -1,0 +1,160 @@
+import { supabase } from './supabase';
+
+export const BUCKET = 'narrativas';
+
+export const STATUS = {
+    rascunho: { label: 'Rascunho', className: 'bg-stone-100 text-stone-600' },
+    em_revisao: { label: 'Em revisão', className: 'bg-amber-100 text-amber-700' },
+    publicada: { label: 'Publicada', className: 'bg-emerald-100 text-emerald-700' },
+    rejeitada: { label: 'Rejeitada', className: 'bg-red-100 text-red-700' },
+};
+
+/** Narrativas publicadas de uma seção — visível para qualquer visitante. */
+export async function listarPublicadas(secao) {
+    const { data, error } = await supabase
+        .from('narrativas')
+        .select('id, titulo, conteudo, secao, anonima, autor_nome, criado_em')
+        .eq('secao', secao)
+        .eq('status', 'publicada')
+        .order('criado_em', { ascending: false });
+
+    if (error) throw error;
+    return data;
+}
+
+/** Uma narrativa pelo id. RLS decide se o leitor pode vê-la. */
+export async function buscarNarrativa(id) {
+    const { data, error } = await supabase
+        .from('narrativas')
+        .select('*')
+        .eq('id', id)
+        .maybeSingle();
+
+    if (error) throw error;
+    return data;
+}
+
+/**
+ * Narrativas do usuário, em qualquer status.
+ * O filtro por `autor_id` é obrigatório: a RLS também concede leitura das
+ * narrativas publicadas de terceiros, então sem ele o painel mostraria o acervo
+ * inteiro como se fosse do usuário.
+ */
+export async function listarMinhas(autorId) {
+    const { data, error } = await supabase
+        .from('narrativas')
+        .select('id, titulo, secao, status, anonima, nota_moderacao, criado_em, atualizado_em')
+        .eq('autor_id', autorId)
+        .order('atualizado_em', { ascending: false });
+
+    if (error) throw error;
+    return data;
+}
+
+/**
+ * Cria uma narrativa.
+ * `autor_nome` fica NULL quando anônima — ver comentário em supabase/schema.sql.
+ */
+export async function criarNarrativa({ autorId, autorNome, secao, titulo, conteudo, anonima, audioPath, status }) {
+    const { data, error } = await supabase
+        .from('narrativas')
+        .insert({
+            autor_id: autorId,
+            autor_nome: anonima ? null : autorNome,
+            secao,
+            titulo,
+            conteudo: conteudo || null,
+            anonima,
+            audio_path: audioPath || null,
+            status,
+        })
+        .select()
+        .single();
+
+    if (error) throw error;
+    return data;
+}
+
+export async function atualizarNarrativa(id, { autorNome, secao, titulo, conteudo, anonima, audioPath, status }) {
+    const patch = { secao, titulo, conteudo: conteudo || null, anonima };
+    if (autorNome !== undefined) patch.autor_nome = anonima ? null : autorNome;
+    if (audioPath !== undefined) patch.audio_path = audioPath;
+    // O autor mexeu na narrativa: a nota da rejeição anterior perdeu a validade.
+    if (status !== undefined) {
+        patch.status = status;
+        patch.nota_moderacao = null;
+    }
+
+    const { data, error } = await supabase
+        .from('narrativas')
+        .update(patch)
+        .eq('id', id)
+        .select()
+        .single();
+
+    if (error) throw error;
+    return data;
+}
+
+export async function apagarNarrativa(id) {
+    const { error } = await supabase.from('narrativas').delete().eq('id', id);
+    if (error) throw error;
+}
+
+/** Envia o áudio para `narrativas/<user_id>/<arquivo>` — caminho exigido pela policy de storage. */
+export async function enviarAudio(userId, blob) {
+    const ext = (blob.type.split('/')[1] || 'webm').split(';')[0];
+    const path = `${userId}/${crypto.randomUUID()}.${ext}`;
+
+    const { error } = await supabase.storage
+        .from(BUCKET)
+        .upload(path, blob, { contentType: blob.type, upsert: false });
+
+    if (error) throw error;
+    return path;
+}
+
+/** O bucket é privado: gera uma URL temporária para reprodução. */
+export async function urlDoAudio(path, segundos = 3600) {
+    if (!path) return null;
+    const { data, error } = await supabase.storage
+        .from(BUCKET)
+        .createSignedUrl(path, segundos);
+
+    if (error) throw error;
+    return data.signedUrl;
+}
+
+export async function removerAudio(path) {
+    if (!path) return;
+    await supabase.storage.from(BUCKET).remove([path]);
+}
+
+// ---------------------------------------------------------------------------
+// Moderação — só funciona para quem tem `papel = 'moderador'`; a RLS barra o
+// resto, então estas funções falham em vez de vazar dados.
+// ---------------------------------------------------------------------------
+
+/** Fila de revisão, das mais antigas para as mais novas (quem esperou mais vem antes). */
+export async function listarParaModeracao(status = 'em_revisao') {
+    const { data, error } = await supabase
+        .from('narrativas')
+        .select('*')
+        .eq('status', status)
+        .order('atualizado_em', { ascending: true });
+
+    if (error) throw error;
+    return data;
+}
+
+export async function moderarNarrativa(id, status, nota = null) {
+    const { data, error } = await supabase
+        .from('narrativas')
+        .update({ status, nota_moderacao: nota })
+        .eq('id', id)
+        .select()
+        .single();
+
+    if (error) throw error;
+    return data;
+}
