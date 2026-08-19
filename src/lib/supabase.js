@@ -1,23 +1,34 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+const urlBruta = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
+// Barra final é inofensiva; tirar evita o cliente montar caminhos com "//".
+const supabaseUrl = urlBruta?.trim().replace(/\/+$/, '');
+
 /**
- * Por que não lançar um erro aqui: um throw no carregamento do módulo impede o
- * React de montar, e o usuário vê uma tela branca com a explicação escondida no
- * console. Em vez disso o main.jsx checa esta flag e mostra a tela de setup.
+ * Erro clássico: copiar da aba de API o endpoint REST
+ * (https://xxx.supabase.co/rest/v1/) em vez da Project URL. O cliente monta os
+ * caminhos sozinho, então a base com caminho produz `/rest/v1/auth/v1/signup`
+ * e o Supabase responde "Invalid path specified in request URL" — mensagem que
+ * não ajuda ninguém a achar a causa.
  */
-export const configuracaoOk =
-    Boolean(supabaseUrl && supabaseAnonKey) && /^https?:\/\//.test(supabaseUrl);
+const temCaminho = Boolean(supabaseUrl) && /^https?:\/\/[^/]+\/.+/.test(supabaseUrl);
 
 export const problemaDeConfiguracao = !supabaseUrl || !supabaseAnonKey
     ? 'faltando'
     : !/^https?:\/\//.test(supabaseUrl)
         ? 'url-invalida'
-        : null;
+        : temCaminho
+            ? 'url-com-caminho'
+            : null;
 
-export const urlConfigurada = supabaseUrl;
+export const configuracaoOk = problemaDeConfiguracao === null;
+
+export const urlConfigurada = urlBruta;
+
+/** Só a origem: o que a Project URL deveria ser. */
+export const urlSugerida = supabaseUrl?.match(/^https?:\/\/[^/]+/)?.[0] ?? '';
 
 export const supabase = configuracaoOk
     ? createClient(supabaseUrl, supabaseAnonKey)

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Settings, ExternalLink } from 'lucide-react';
-import { problemaDeConfiguracao, urlConfigurada } from '../lib/supabase';
+import { problemaDeConfiguracao, urlConfigurada, urlSugerida } from '../lib/supabase';
 
 const Passo = ({ numero, titulo, children }) => (
     <li className="flex gap-4">
@@ -26,6 +26,7 @@ const Codigo = ({ children }) => (
  */
 function ConfiguracaoNecessaria() {
     const urlInvalida = problemaDeConfiguracao === 'url-invalida';
+    const urlComCaminho = problemaDeConfiguracao === 'url-com-caminho';
 
     return (
         <div className="min-h-screen bg-stone-50 flex items-center justify-center p-4 py-12">
@@ -38,7 +39,27 @@ function ConfiguracaoNecessaria() {
                     Falta configurar o Supabase
                 </h1>
 
-                {urlInvalida ? (
+                {urlComCaminho ? (
+                    <div className="mb-8 space-y-3">
+                        <p className="text-stone-600">
+                            A <code className="text-sm bg-stone-200 px-1.5 py-0.5 rounded">VITE_SUPABASE_URL</code>{' '}
+                            tem um caminho a mais. Parece que foi copiado o endpoint da API REST
+                            em vez da <strong>Project URL</strong> — o cliente monta os caminhos
+                            sozinho, então a chamada acaba virando algo como{' '}
+                            <code className="text-xs bg-stone-200 px-1.5 py-0.5 rounded">/rest/v1/auth/v1/signup</code>.
+                        </p>
+                        <div className="rounded-xl border border-stone-200 overflow-hidden text-sm">
+                            <div className="flex gap-3 px-4 py-2.5 bg-red-50 border-b border-stone-200">
+                                <span className="font-semibold text-red-700 shrink-0">está:</span>
+                                <code className="text-red-700 break-all">{urlConfigurada}</code>
+                            </div>
+                            <div className="flex gap-3 px-4 py-2.5 bg-emerald-50">
+                                <span className="font-semibold text-emerald-700 shrink-0">use:</span>
+                                <code className="text-emerald-700 break-all">{urlSugerida}</code>
+                            </div>
+                        </div>
+                    </div>
+                ) : urlInvalida ? (
                     <p className="text-stone-600 mb-8">
                         A variável <code className="text-sm bg-stone-200 px-1.5 py-0.5 rounded">VITE_SUPABASE_URL</code>{' '}
                         não é uma URL válida (valor atual:{' '}
