@@ -149,11 +149,17 @@ export const AudioRecorder = ({ onChange, disabled }) => {
                     Enviar arquivo
                 </Button>
 
+                {/* Quem abre o seletor é o botão "Enviar arquivo" acima. O
+                    campo fica fora da tela e da árvore de acessibilidade —
+                    com `sr-only` ele entrava no Tab como um campo sem nome.
+                    O .click() do botão funciona mesmo com display: none. */}
                 <input
                     ref={inputRef}
                     type="file"
                     accept="audio/*"
-                    className="sr-only"
+                    className="hidden"
+                    tabIndex={-1}
+                    aria-hidden="true"
                     onChange={selecionarArquivo}
                 />
 
