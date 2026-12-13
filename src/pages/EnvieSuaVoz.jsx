@@ -1,7 +1,9 @@
 import React from 'react';
 import { NarrativaForm } from '../components/NarrativaForm';
+import { useTituloDaPagina } from '../lib/titulo';
 
 function EnvieSuaVoz() {
+    useTituloDaPagina('Envie sua voz');
     return (
         <div className="mx-auto w-full max-w-3xl px-gutter py-section">
             <header className="border-b border-ink pb-6">

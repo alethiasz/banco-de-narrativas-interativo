@@ -7,9 +7,9 @@ export const Textarea = React.forwardRef(({ className, ...props }, ref) => (
         ref={ref}
         className={cn(
             controlBase,
-            // O relato é o conteúdo principal: serifa de leitura, medida e
-            // entrelinha de prosa, não de campo de formulário.
-            'min-h-48 resize-y py-3 font-display text-md leading-relaxed',
+            // O relato é o conteúdo principal: corpo e entrelinha de prosa,
+            // não de campo de formulário. Sem serifa, como toda a prosa.
+            'min-h-48 resize-y py-3 text-md leading-relaxed',
             className
         )}
         {...props}

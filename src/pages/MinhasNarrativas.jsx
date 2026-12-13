@@ -7,6 +7,7 @@ import { Badge } from '../components/ui/Badge';
 import { PageSpinner } from '../components/ui/Spinner';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
+import { useTituloDaPagina } from '../lib/titulo';
 
 const formatarData = (iso) =>
     new Date(iso).toLocaleDateString('pt-BR', {
@@ -19,6 +20,7 @@ const acaoLink =
     'no-wrap-label text-xs text-ink-2 underline-offset-4 hover:text-ink hover:underline disabled:opacity-55';
 
 function MinhasNarrativas() {
+    useTituloDaPagina('Minhas narrativas');
     const location = useLocation();
     const { user } = useAuth();
     const [narrativas, setNarrativas] = useState([]);

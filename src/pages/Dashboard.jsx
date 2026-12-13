@@ -7,6 +7,7 @@ import { Badge } from '../components/ui/Badge';
 import { PageSpinner } from '../components/ui/Spinner';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
+import { useTituloDaPagina } from '../lib/titulo';
 
 const formatarData = (iso) =>
     new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
@@ -22,6 +23,7 @@ const Contagem = ({ valor, label }) => (
 );
 
 function Dashboard() {
+    useTituloDaPagina('Painel');
     const { user } = useAuth();
     const nome =
         user?.user_metadata?.name || user?.email?.split('@')[0] || 'você';

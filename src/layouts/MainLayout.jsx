@@ -1,29 +1,77 @@
-import React from 'react';
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import React, { useEffect, useRef } from 'react';
+import { Link, NavLink, Outlet, useLocation, useMatch } from 'react-router-dom';
 import { LogOut } from 'lucide-react';
 import { useAuth } from '../contexts/auth';
 import { eixos } from '../lib/eixos';
+import { PATH_DUA, TITULO_ABA } from '../lib/dua';
 import { cn } from '../lib/utils';
 
 const linkFino =
     'no-wrap-label text-xs text-ink-2 underline-offset-4 hover:text-ink hover:underline';
 
-/** Item da linha de seções: o fio de acento marca a seção corrente. */
-const ItemSecao = ({ to, children }) => (
-    <NavLink
-        to={to}
-        className={({ isActive }) =>
-            cn(
-                'no-wrap-label border-b-2 pb-0.5 text-sm transition-colors duration-(--duration-short) ease-out',
-                isActive
-                    ? 'border-accent text-ink'
-                    : 'border-transparent text-ink-2 hover:border-rule hover:text-ink'
-            )
+/**
+ * Item da linha de seções: o fio de acento marca a seção corrente.
+ *
+ * O fio aparece também nas subpáginas (um percurso acende "Narrativas e DUA"),
+ * mas `aria-current="page"` só vale na página exata; nas subpáginas o item é
+ * anunciado como a seção atual (`true`), não como a página em que se está.
+ */
+const ItemSecao = ({ to, children }) => {
+    const exato = useMatch({ path: to, end: true });
+    return (
+        <NavLink
+            to={to}
+            aria-current={exato ? 'page' : 'true'}
+            className={({ isActive }) =>
+                cn(
+                    'no-wrap-label border-b-2 pb-0.5 text-sm transition-colors duration-(--duration-short) ease-out',
+                    isActive
+                        ? 'border-accent text-ink'
+                        : 'border-transparent text-ink-2 hover:border-rule hover:text-ink'
+                )
+            }
+        >
+            {children}
+        </NavLink>
+    );
+};
+
+/**
+ * Leva foco e rolagem para o começo da página a cada troca de rota.
+ *
+ * Num SPA o navegador não faz isso sozinho: quem usa teclado continua com o
+ * foco no link clicado (que pode nem existir mais), e o leitor de tela não
+ * anuncia a página nova. O foco vai para o `<h1>` — que o leitor lê em
+ * seguida — ou, se a página não tiver um, para o `<main>`.
+ *
+ * Com hash na URL (ir de um percurso ao card do eixo) a página rola até a
+ * âncora sozinha (ver Eixo e Dua); aqui só o foco vai para lá. Na primeira
+ * carga o navegador já cuida de tudo.
+ */
+function useFocoNaTrocaDeRota(mainRef) {
+    const { pathname, hash } = useLocation();
+    // Compara com a rota anterior em vez de usar um "primeira vez": o
+    // StrictMode roda o efeito duas vezes na montagem, e um sinalizador
+    // levaria o foco para o h1 já na carga, pulando o link de salto.
+    const anterior = useRef(pathname);
+
+    useEffect(() => {
+        if (anterior.current === pathname) return;
+        anterior.current = pathname;
+
+        const main = mainRef.current;
+        let alvo;
+        if (hash) {
+            alvo = document.getElementById(decodeURIComponent(hash.slice(1)));
+        } else {
+            window.scrollTo(0, 0);
+            alvo = main?.querySelector('h1') ?? main;
         }
-    >
-        {children}
-    </NavLink>
-);
+        if (!alvo) return;
+        if (!alvo.hasAttribute('tabindex')) alvo.setAttribute('tabindex', '-1');
+        alvo.focus({ preventScroll: true });
+    }, [pathname, hash, mainRef]);
+}
 
 /**
  * N6 · masthead de jornal + Ft4 · colofão denso.
@@ -32,6 +80,8 @@ const ItemSecao = ({ to, children }) => (
 export const MainLayout = () => {
     const { user, ehModerador, signOut } = useAuth();
     const inicial = (user?.user_metadata?.name || user?.email || 'U').charAt(0);
+    const mainRef = useRef(null);
+    useFocoNaTrocaDeRota(mainRef);
 
     return (
         <div className="flex min-h-dvh flex-col bg-paper">
@@ -44,7 +94,7 @@ export const MainLayout = () => {
                     'focus:px-3 focus:py-2 focus:text-sm focus:text-ink'
                 )}
             >
-                Pular para o conteúdo
+                Ir para o conteúdo principal
             </a>
 
             <header className="border-b border-rule">
@@ -114,6 +164,9 @@ export const MainLayout = () => {
                                 </li>
                             ))}
                             <li>
+                                <ItemSecao to={PATH_DUA}>{TITULO_ABA}</ItemSecao>
+                            </li>
+                            <li>
                                 <ItemSecao to="/busca">Buscar</ItemSecao>
                             </li>
                             <li>
@@ -126,7 +179,14 @@ export const MainLayout = () => {
                 <hr className="rule-double mx-auto max-w-5xl" aria-hidden="true" />
             </header>
 
-            <main id="conteudo" className="flex flex-1 flex-col">
+            {/* tabIndex -1: o link de salto e a troca de rota podem levar o foco
+                até aqui sem que o <main> entre na ordem de tabulação. */}
+            <main
+                id="conteudo"
+                ref={mainRef}
+                tabIndex={-1}
+                className="flex flex-1 flex-col focus-visible:outline-none"
+            >
                 <Outlet />
             </main>
 

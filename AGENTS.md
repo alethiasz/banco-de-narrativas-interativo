@@ -38,6 +38,8 @@ src/
   lib/
     supabase.js     # client (falha explícita se faltar env)
     sections.js     # fonte única das seções do acervo
+    dua.js          # aba "Narrativas e DUA": percursos, biblioteca, congresso
+    titulo.js       # useTituloDaPagina — <title> por rota
     narrativas.js   # todas as queries de narrativa
     utils.js        # cn()
 supabase/
@@ -105,6 +107,45 @@ Identidade de eixo é **nome + ícone + cor, sempre juntos** — use
 `src/App.jsx` gera as rotas a partir das duas listas, e a Home renderiza os
 índices delas. Links órfãos já foram um bug recorrente aqui; o `NotFound` existe
 para pegá-los.
+
+## Aba "Narrativas e DUA" (`/dua`)
+
+Formação docente que põe excertos da pesquisa em diálogo com o Desenho
+Universal para a Aprendizagem. Conteúdo todo em `src/lib/dua.js`; página em
+`src/pages/Dua.jsx` (quatro seções com âncoras: `#apresentacao`, `#percursos`,
+`#fundamentos`, `#congresso`) e cada percurso em `/dua/percursos/:slug`
+(`src/pages/PercursoDua.jsx`).
+
+- **Portão editorial.** Percurso com `validado: false` mostra o excerto só em
+  `npm run dev`, com a etiqueta "Em conferência editorial". No build de
+  produção o excerto e os créditos somem e entra um aviso. Mude para
+  `validado: true` só depois da aprovação da coordenação.
+- **Link contextual nos eixos.** `origem.cardId` liga o percurso ao card que tem
+  o **mesmo** excerto (mesmo código de anonimização). O link "Explorar esta
+  narrativa em diálogo com o DUA" aparece só sob esse excerto. Sem
+  correspondência no Banco, `origem: null`.
+- **Biblioteca.** Só entra `link` que foi testado. Sem URL confirmada, o item
+  mostra a referência e nada mais.
+- **Congresso e dissertação.** `href: null` mostra "Em breve". Não aponte para
+  arquivo que ainda não existe.
+- **Diário de reflexão** não salva nada, nem no servidor nem no navegador. Não
+  acrescente persistência sem uma nova definição de privacidade.
+- O DUA não é receita nem fundamento original da pesquisa: as aproximações são
+  posteriores à investigação. Nenhuma resposta-modelo.
+
+## Acessibilidade — o que já está montado
+
+Meta: WCAG 2.2 AA. Detalhes, testes e pendências em
+[`docs/acessibilidade.md`](docs/acessibilidade.md).
+
+- Toda página chama `useTituloDaPagina('…')` (`src/lib/titulo.js`). Página nova
+  sem isso fica com o título da anterior.
+- O `MainLayout` leva foco e rolagem para o `<h1>` a cada troca de rota (ou para
+  a âncora, se houver hash). Toda página precisa ter **um** `<h1>`.
+- Títulos sem pular nível: no eixo, o card é `h2` e os blocos dele são `h3`.
+- Link para fora do Banco: `<LinkExterno>`, com rótulo que diga o destino.
+- Mensagem que não aparece de outro jeito na tela (copiar, contagem de
+  filtro) vai numa região `role="status"` que já existe antes da mensagem.
 
 ## Ao adicionar uma seção do acervo
 

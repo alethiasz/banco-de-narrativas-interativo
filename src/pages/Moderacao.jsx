@@ -16,6 +16,7 @@ import { PageSpinner } from '../components/ui/Spinner';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { AudioPlayer } from '../components/AudioPlayer';
+import { useTituloDaPagina } from '../lib/titulo';
 
 const FILAS = [
     { valor: 'em_revisao', label: 'Aguardando revisão' },
@@ -74,7 +75,7 @@ function ItemDaFila({ narrativa, onModerar, ocupado }) {
             </p>
 
             {narrativa.conteudo && (
-                <p className="measure mt-5 whitespace-pre-line font-display text-md leading-relaxed text-ink">
+                <p className="measure mt-5 whitespace-pre-line text-md leading-relaxed text-ink">
                     {narrativa.conteudo}
                 </p>
             )}
@@ -159,6 +160,7 @@ function ItemDaFila({ narrativa, onModerar, ocupado }) {
 }
 
 function Moderacao() {
+    useTituloDaPagina('Moderação');
     const [fila, setFila] = useState('em_revisao');
     const [narrativas, setNarrativas] = useState([]);
     const [carregando, setCarregando] = useState(true);

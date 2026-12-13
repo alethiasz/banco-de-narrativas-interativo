@@ -1,15 +1,19 @@
 import React, { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronDown } from 'lucide-react';
+import { ArrowRight, ChevronDown } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { cardPorId, FONTE_COMUM } from '../lib/cards';
 import { eixoPorId } from '../lib/eixos';
+import { percursoDoExcerto } from '../lib/dua';
 import { DiagramaNEE } from './DiagramaNEE';
 
-/** Cabeçalho de bloco interno — os cinco tempos previstos no §2 do material. */
+/**
+ * Cabeçalho de bloco interno — os cinco tempos previstos no §2 do material.
+ * O título do card é h2 (o h1 é o do eixo), então os blocos são h3.
+ */
 const Bloco = ({ titulo, children, className }) => (
     <section className={cn('mt-8', className)}>
-        <h4 className="label-caps text-muted">{titulo}</h4>
+        <h3 className="label-caps text-muted">{titulo}</h3>
         <div className="mt-3">{children}</div>
     </section>
 );
@@ -17,7 +21,7 @@ const Bloco = ({ titulo, children, className }) => (
 /** Excerto de grupo focal. O código de anonimização fica visível — §2 e §8. */
 const Excerto = ({ excerto, eixo }) => (
     <figure className={cn('m-0 border-l-2 pl-5', eixo.classes.borda)}>
-        <blockquote className="measure font-display text-md leading-relaxed text-ink">
+        <blockquote className="measure text-md leading-relaxed text-ink">
             “{excerto.texto}”
         </blockquote>
         <figcaption className="mt-3 font-mono text-xs text-muted">
@@ -58,15 +62,14 @@ export const CardExpansivel = ({ card, abertoInicialmente = false }) => {
             id={card.slug}
             className="scroll-mt-8 border-b border-rule-2 py-7"
         >
-            <h3 id={tituloId} className="m-0">
+            <h2 id={tituloId} className="m-0">
                 <button
                     type="button"
                     aria-expanded={aberto}
                     aria-controls={painelId}
-                    // Sem isto o nome acessível do botão seria título + chamada +
-                    // código, tudo numa tirada só. O rótulo é o título — e ele
-                    // bate com o texto visível, como pede a WCAG 2.5.3.
-                    aria-label={card.titulo}
+                    // Só o título fica dentro do botão: o nome acessível é o
+                    // próprio texto visível, sem aria-label (WCAG 2.5.3). A
+                    // chamada e o código vêm logo abaixo, fora do botão.
                     onClick={() => setAberto((v) => !v)}
                     className="group grid w-full grid-cols-[auto_1fr_auto] items-start gap-x-4 text-left"
                 >
@@ -84,15 +87,9 @@ export const CardExpansivel = ({ card, abertoInicialmente = false }) => {
                         <Icon className="h-4 w-4" />
                     </span>
 
-                    <span className="min-w-0">
+                    <span className="min-w-0 pt-0.5">
                         <span className="grow-underline font-display text-lg font-semibold text-ink sm:text-xl">
                             {card.titulo}
-                        </span>
-                        <span className="measure mt-2 block text-sm text-ink-2">
-                            {card.teaser}
-                        </span>
-                        <span className="mt-2 block font-mono text-xs text-muted">
-                            {card.id}
                         </span>
                     </span>
 
@@ -105,7 +102,13 @@ export const CardExpansivel = ({ card, abertoInicialmente = false }) => {
                         aria-hidden="true"
                     />
                 </button>
-            </h3>
+            </h2>
+
+            {/* Alinhado ao título: ícone de 2.25rem + vão de 1rem. */}
+            <div className="pl-13 pr-8">
+                <p className="measure mt-2 text-sm text-ink-2">{card.teaser}</p>
+                <p className="mt-2 font-mono text-xs text-muted">{card.id}</p>
+            </div>
 
             {/* Sem animação de altura: `hidden` mantém o conteúdo fora da ordem
                 de foco e evita o salto de layout que um accordion animado dá em
@@ -154,15 +157,38 @@ export const CardExpansivel = ({ card, abertoInicialmente = false }) => {
                 ) : (
                     <Bloco titulo="Vozes">
                         <div className="grid gap-6">
-                            {card.excertos.map((e, i) => (
-                                <Excerto key={i} excerto={e} eixo={eixo} />
-                            ))}
+                            {card.excertos.map((e, i) => {
+                                const percurso = percursoDoExcerto(card.id, e.codigo);
+                                return (
+                                    <div key={i}>
+                                        <Excerto excerto={e} eixo={eixo} />
+                                        {/* Especificação DUA §2: o link só
+                                            existe sob o excerto que é o
+                                            mesmo do percurso. */}
+                                        {percurso && (
+                                            <p className="mt-3 pl-5.5 text-sm">
+                                                <Link
+                                                    to={percurso.path}
+                                                    className="link-type inline-flex items-center gap-1.5"
+                                                >
+                                                    Explorar esta narrativa em
+                                                    diálogo com o DUA
+                                                    <ArrowRight
+                                                        className="h-3.5 w-3.5"
+                                                        aria-hidden="true"
+                                                    />
+                                                </Link>
+                                            </p>
+                                        )}
+                                    </div>
+                                );
+                            })}
                         </div>
                     </Bloco>
                 )}
 
                 <Bloco titulo="Para pensar">
-                    <p className="measure font-display text-md leading-relaxed text-ink">
+                    <p className="measure text-md leading-relaxed text-ink">
                         {card.paraPensar}
                     </p>
                 </Bloco>
@@ -188,11 +214,11 @@ export const CardExpansivel = ({ card, abertoInicialmente = false }) => {
 
                 <div className="mt-8 grid gap-6 border-t border-rule-2 pt-6 md:grid-cols-2">
                     <section>
-                        <h4 className="label-caps text-muted">Em movimento</h4>
+                        <h3 className="label-caps text-muted">Em movimento</h3>
                         <p className="mt-2 text-sm text-ink-2">{card.emMovimento}</p>
                     </section>
                     <section>
-                        <h4 className="label-caps text-muted">Para aprofundar</h4>
+                        <h3 className="label-caps text-muted">Para aprofundar</h3>
                         <p className="mt-2 text-sm text-ink-2">{card.referencias}</p>
                     </section>
                 </div>

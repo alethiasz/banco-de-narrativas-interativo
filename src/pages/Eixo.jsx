@@ -5,6 +5,7 @@ import { cardsDoEixo, relacionadosAoEixo } from '../lib/cards';
 import { CardExpansivel } from '../components/CardExpansivel';
 import { MarcaDoEixo } from '../components/MarcaDoEixo';
 import NotFound from './NotFound';
+import { useTituloDaPagina } from '../lib/titulo';
 
 /**
  * Um eixo e seus cards · macroestrutura Index-First.
@@ -15,6 +16,7 @@ import NotFound from './NotFound';
  */
 function Eixo({ eixoId }) {
     const eixo = eixoPorId(eixoId);
+    useTituloDaPagina(eixo && `${eixo.rotulo} · ${eixo.titulo}`);
     const { hash } = useLocation();
     const alvo = hash ? decodeURIComponent(hash.slice(1)) : null;
 
@@ -49,7 +51,7 @@ function Eixo({ eixoId }) {
                 </h1>
 
                 <p
-                    className="measure reveal mt-4 font-display text-md text-ink-2"
+                    className="measure reveal mt-4 text-md text-ink-2"
                     style={{ '--i': 2 }}
                 >
                     {eixo.descricao}

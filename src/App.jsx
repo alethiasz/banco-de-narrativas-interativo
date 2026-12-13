@@ -12,6 +12,8 @@ import { eixos } from './lib/eixos';
 const Home = lazy(() => import('./pages/Home'));
 const Eixo = lazy(() => import('./pages/Eixo'));
 const Busca = lazy(() => import('./pages/Busca'));
+const Dua = lazy(() => import('./pages/Dua'));
+const PercursoDua = lazy(() => import('./pages/PercursoDua'));
 const Login = lazy(() => import('./pages/Login'));
 const Register = lazy(() => import('./pages/Register'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
@@ -43,6 +45,10 @@ function App() {
                   element={<Eixo eixoId={eixo.id} />}
                 />
               ))}
+
+              {/* Aba "Narrativas e DUA" — conteúdo em src/lib/dua.js */}
+              <Route path="/dua" element={<Dua />} />
+              <Route path="/dua/percursos/:slug" element={<PercursoDua />} />
 
               <Route path="/busca" element={<Busca />} />
 

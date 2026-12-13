@@ -5,8 +5,10 @@ import { Input } from '../components/ui/Input';
 import { Field } from '../components/ui/Field';
 import { Button } from '../components/ui/Button';
 import { ErrorState } from '../components/ErrorState';
+import { useTituloDaPagina } from '../lib/titulo';
 
 function Login() {
+    useTituloDaPagina('Entrar');
     const navigate = useNavigate();
     const location = useLocation();
     // ProtectedRoute guarda a rota de origem — volta para lá após entrar

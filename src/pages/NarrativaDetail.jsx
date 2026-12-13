@@ -9,6 +9,7 @@ import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { AudioPlayer } from '../components/AudioPlayer';
 import { cn } from '../lib/utils';
+import { useTituloDaPagina } from '../lib/titulo';
 
 const formatarData = (iso) =>
     new Date(iso).toLocaleDateString('pt-BR', {
@@ -23,6 +24,7 @@ function Conteudo({ id }) {
     const [audioUrl, setAudioUrl] = useState(null);
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState(null);
+    useTituloDaPagina(narrativa?.titulo ?? 'Narrativa');
 
     useEffect(() => {
         // Sem setCarregando(true) aqui: o wrapper abaixo passa `key={id}`, então
@@ -112,7 +114,7 @@ function Conteudo({ id }) {
                                 <p
                                     key={i}
                                     className={cn(
-                                        'mb-6 whitespace-pre-line font-display text-md leading-relaxed text-ink',
+                                        'mb-6 whitespace-pre-line text-md leading-relaxed text-ink',
                                         // Capitular só na abertura, e só quando há
                                         // texto suficiente para ela não ficar órfã.
                                         i === 0 &&

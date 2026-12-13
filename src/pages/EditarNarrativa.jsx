@@ -6,8 +6,10 @@ import { NarrativaForm } from '../components/NarrativaForm';
 import { PageSpinner } from '../components/ui/Spinner';
 import { ErrorState } from '../components/ErrorState';
 import { EmptyState } from '../components/EmptyState';
+import { useTituloDaPagina } from '../lib/titulo';
 
 function EditarNarrativa() {
+    useTituloDaPagina('Editar narrativa');
     const { id } = useParams();
     const [narrativa, setNarrativa] = useState(null);
     const [carregando, setCarregando] = useState(true);

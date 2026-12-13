@@ -12,8 +12,8 @@ cor.
 ## Gênero
 
 `editorial`. O acervo é um corpo de textos e vozes, não um produto. Voz
-tipográfica: serifa romana de leitura, fios capilares, respiro generoso, um
-acento só. Sem vidro fosco, sem gradiente, sem card com sombra.
+tipográfica: serifa romana nos títulos, sem serifa na leitura, fios capilares,
+respiro generoso, um acento só. Sem vidro fosco, sem gradiente, sem card com sombra.
 
 ## Rota de tema
 
@@ -71,7 +71,11 @@ arquétipos de componente.
   rótulo-à-esquerda com heading-à-direita é o tell editorial-templado), depois
   linhas separadas por fio capilar.
 - **Documento — `Long Document`** · narrativa, envio, edição, entrar, cadastrar,
-  404, configuração.
+  404, configuração, **Narrativas e DUA** (`/dua`) e seus percursos.
+  A página `/dua` é um documento com um índice no meio: as quatro seções são
+  âncoras (nunca abas dinâmicas), o título de cada seção é o versalete sobre fio
+  de tinta, e os percursos são linhas de índice com numeral em escala de
+  display. A faixa `band-paper-2` dela é o destaque da dissertação de origem.
   Coluna única, medida de 62–66 ch, entrelinha 1.65. Os títulos de seção emergem
   do fluxo. O espaço em branco é o divisor. Nada de card em volta do formulário.
 
@@ -114,10 +118,21 @@ foco, sublinhado, o fio sob o item de nav ativo. Não preenche seções.
 
 Três famílias — o teto.
 
-- **Display + prosa longa:** `Newsreader` 400/500/600, romano.
-  Tem eixo de tamanho óptico; carrega tanto o masthead quanto o corpo das
-  narrativas. **Nunca itálico em título** — ênfase vai por peso ou acento.
-- **Interface:** `IBM Plex Sans` 400/500/600 — rótulos, botões, formulários, nav.
+- **Display:** `Newsreader` 400/500/600, romano. Masthead, títulos, nomes de
+  item em lista (card, eixo, percurso, narrativa), citação em destaque em tamanho
+  de display (`text-xl` para cima), capitular, numerais de índice e a pergunta
+  de abertura em `text-lg`. **Nunca itálico em título** — ênfase vai por peso
+  ou acento.
+- **Corpo e interface:** `IBM Plex Sans` 400/500/600 — **toda a prosa de
+  leitura** (corpo das narrativas, excertos, análises, linhas finas, campo de
+  relato) e também rótulos, botões, formulários e nav. É o padrão herdado do
+  `body`: prosa não leva classe de família nenhuma.
+
+  Até dezembro de 2026 a prosa longa era em Newsreader. Mudou por pedido do
+  guia de acessibilidade do projeto (§6: “preferir fonte sem serifa para corpo
+  do texto”). Regra prática: se o texto é para ser **lido** em parágrafo, é sem
+  serifa; se é para ser **reconhecido** como título ou destaque, é serifa. Um
+  excerto de grupo focal é leitura, inclusive no percurso DUA.
 - **Outlier:** `JetBrains Mono` 400/500 — datas, timecodes, numerais de seção,
   contagens. Um papel só: *metadado e algarismo*. `tabular-nums` sempre.
 
@@ -207,13 +222,30 @@ programaticamente, e o `<details>` comunica isso por outro caminho.
 
 - O painel usa o atributo `hidden`: some da ordem de foco e da árvore de
   acessibilidade quando fechado.
-- `aria-label` no botão é só o título. Sem ele, o nome acessível viraria
-  título + chamada + código numa tirada só; com ele, bate com o texto visível,
-  como pede a WCAG 2.5.3.
+- O botão contém **só o título** (mais ícone e chevron decorativos), sem
+  `aria-label`: o nome acessível é o texto visível, como pede a WCAG 2.5.3. A
+  chamada e o código ficam fora do botão, logo abaixo, alinhados ao título. Um
+  `aria-label` com só o título, por cima de um botão que mostrava também chamada
+  e código, era reprovado pelo axe (`label-content-name-mismatch`).
 - **Sem animação de altura.** Nestes volumes de texto, animar altura dá salto de
   layout e não comunica nada.
 - O `slug` de cada card é endereçável por hash (`/eixos/eixo-2#estudante-bem-sucedido`),
   para dar para levar um card específico a uma formação.
+
+## Navegação entre rotas
+
+O SPA não herda do navegador o que uma página nova faz sozinha, então o layout
+repõe isso:
+
+- `<title>` por página (`useTituloDaPagina`), no formato
+  `Título da página · Banco de Narrativas`.
+- Na troca de rota, rolagem ao topo e foco no `<h1>` (`tabindex="-1"`). Com hash,
+  foco no alvo da âncora. O anel de foco que aparece no `<h1>` quando a
+  navegação veio do teclado é intencional: mostra onde o teclado está.
+- O item de nav ativo leva `aria-current="page"` na página exata e
+  `aria-current="true"` nas subpáginas (um percurso acende "Narrativas e DUA").
+- Link de salto: "Ir para o conteúdo principal", primeiro item da ordem de
+  tabulação, visível ao receber foco.
 
 ## Estados de interação
 

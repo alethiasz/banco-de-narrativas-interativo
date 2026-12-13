@@ -6,6 +6,7 @@ import { PageSpinner } from '../components/ui/Spinner';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import NotFound from './NotFound';
+import { useTituloDaPagina } from '../lib/titulo';
 
 const formatarData = (iso) =>
     new Date(iso).toLocaleDateString('pt-BR', {
@@ -25,6 +26,7 @@ const resumir = (texto, limite = 240) => {
  */
 function Section({ slug }) {
     const secao = secaoPorSlug(slug);
+    useTituloDaPagina(secao?.title);
 
     const [narrativas, setNarrativas] = useState([]);
     const [carregando, setCarregando] = useState(true);
@@ -67,7 +69,7 @@ function Section({ slug }) {
                     {secao.title}
                 </h1>
                 <p
-                    className="measure reveal mt-4 font-display text-md text-ink-2"
+                    className="measure reveal mt-4 text-md text-ink-2"
                     style={{ '--i': 2 }}
                 >
                     {secao.description}

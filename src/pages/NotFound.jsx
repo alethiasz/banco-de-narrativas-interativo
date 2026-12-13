@@ -1,12 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { eixos } from '../lib/eixos';
+import { useTituloDaPagina } from '../lib/titulo';
 
 /**
  * 404 · macroestrutura Long Document. Também é a tela que `ProtectedRoute`
  * mostra a quem não é moderador — por isso nada aqui revela que a rota existe.
  */
 function NotFound() {
+    useTituloDaPagina('Página não encontrada');
     return (
         <div className="mx-auto w-full max-w-3xl px-gutter py-section">
             <p className="label-caps text-muted">Erro 404</p>

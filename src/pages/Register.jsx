@@ -5,8 +5,10 @@ import { Input } from '../components/ui/Input';
 import { Field } from '../components/ui/Field';
 import { Button } from '../components/ui/Button';
 import { ErrorState } from '../components/ErrorState';
+import { useTituloDaPagina } from '../lib/titulo';
 
 function Register() {
+    useTituloDaPagina('Criar conta');
     const navigate = useNavigate();
     const [dados, setDados] = useState({
         name: '',

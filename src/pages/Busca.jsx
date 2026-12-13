@@ -7,6 +7,7 @@ import { MarcaDoEixo } from '../components/MarcaDoEixo';
 import { Field } from '../components/ui/Field';
 import { Input } from '../components/ui/Input';
 import { cn } from '../lib/utils';
+import { useTituloDaPagina } from '../lib/titulo';
 
 /** Filtro por tag: botão de verdade, com `aria-pressed`, não um link falso. */
 const Tag = ({ ativa, children, onClick }) => (
@@ -32,6 +33,7 @@ const Tag = ({ ativa, children, onClick }) => (
  * lembra de uma frase que ouviu numa formação precisa achar o card por ela.
  */
 function Busca() {
+    useTituloDaPagina('Buscar no ambiente');
     const [termo, setTermo] = useState('');
     const [eixoFiltro, setEixoFiltro] = useState(null);
     const [tagFiltro, setTagFiltro] = useState(null);
@@ -55,7 +57,7 @@ function Busca() {
                 <h1 className="font-display text-display-s font-semibold text-ink">
                     Buscar no ambiente
                 </h1>
-                <p className="measure mt-3 font-display text-md text-ink-2">
+                <p className="measure mt-3 text-md text-ink-2">
                     Procure por uma palavra, um eixo ou um tema. A busca alcança
                     também o texto dos excertos.
                 </p>

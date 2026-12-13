@@ -1,5 +1,6 @@
 import React from 'react';
 import { problemaDeConfiguracao, urlConfigurada, urlSugerida } from '../lib/supabase';
+import { useTituloDaPagina } from '../lib/titulo';
 
 const Passo = ({ numero, titulo, children }) => (
     <li className="grid grid-cols-[1.5rem_1fr] gap-x-4 border-b border-rule-2 py-6">
@@ -33,6 +34,7 @@ const Termo = ({ children }) => (
  * Fica fora do MainLayout: sem Supabase não há sessão, então não há navbar.
  */
 function ConfiguracaoNecessaria() {
+    useTituloDaPagina('Configuração necessária');
     const urlInvalida = problemaDeConfiguracao === 'url-invalida';
     const urlComCaminho = problemaDeConfiguracao === 'url-com-caminho';
 

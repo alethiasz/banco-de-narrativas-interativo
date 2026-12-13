@@ -4,6 +4,7 @@ import { eixos, PRINCIPIO_EDITORIAL } from '../lib/eixos';
 import { cardsDoEixo, cardsAtivos } from '../lib/cards';
 import { secaoPorSlug } from '../lib/sections';
 import { listarUltimasPublicadas } from '../lib/narrativas';
+import { useTituloDaPagina } from '../lib/titulo';
 
 const assinatura = (n) =>
     n.anonima || !n.autor_nome ? 'Anônimo' : n.autor_nome;
@@ -20,6 +21,7 @@ const assinatura = (n) =>
  * tipo grande na home é exatamente isso.
  */
 function Home() {
+    useTituloDaPagina('Entre vozes, práticas e pertencimentos');
     const [ultimas, setUltimas] = useState(null);
 
     useEffect(() => {
@@ -50,7 +52,7 @@ function Home() {
                 </h1>
 
                 <p
-                    className="measure reveal mt-6 font-display text-md text-ink-2"
+                    className="measure reveal mt-6 text-md text-ink-2"
                     style={{ '--i': 2 }}
                 >
                     Experiências de inclusão na Educação Profissional Técnica de Nível
@@ -165,7 +167,7 @@ function Home() {
                     </Link>
                 </div>
 
-                <p className="measure mt-6 font-display text-md text-ink-2">
+                <p className="measure mt-6 text-md text-ink-2">
                     Além dos excertos da pesquisa, este ambiente recebe narrativas de
                     quem quiser contribuir. Escreva, grave em áudio, ou as duas coisas —
                     e publique com ou sem o seu nome. Toda narrativa passa por revisão
