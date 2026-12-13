@@ -54,6 +54,7 @@ src/
     icones.js       # nomes de ícone → componente lucide (o que o painel oferece)
     perfis.js       # perfil + administração de usuários (RPCs)
     arquivos.js     # bucket público 'arquivos'
+    endereco.js     # domínio público (vite.config.js) — retorno do e-mail de confirmação
     titulo.js       # useTituloDaPagina — <title> por rota
     tema.js         # useTema — tema claro/escuro (ver index.html)
     narrativas.js   # todas as queries de narrativa

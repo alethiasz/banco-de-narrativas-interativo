@@ -1,4 +1,12 @@
 {
+  "redirects": [
+    {
+      "source": "/((?!api/).*)",
+      "has": [{ "type": "host", "value": "narrativas-eight.vercel.app" }],
+      "destination": "https://repositoriodenarrativas.com/$1",
+      "permanent": true
+    }
+  ],
   "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }],
   "crons": [{ "path": "/api/manter-ativo", "schedule": "0 9 * * *" }]
 }

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
+import { ENDERECO_DO_SITE } from '../lib/endereco';
 import { Input } from '../components/ui/Input';
 import { Field } from '../components/ui/Field';
 import { Button } from '../components/ui/Button';
@@ -42,7 +43,15 @@ function Register() {
         const { data, error } = await supabase.auth.signUp({
             email: dados.email,
             password: dados.password,
-            options: { data: { name: dados.name } },
+            options: {
+                data: { name: dados.name },
+                // O link do e-mail de confirmação volta para cá, já com a
+                // sessão. Sem isso o Supabase usa o "Site URL" do painel —
+                // era assim que a confirmação caía no domínio antigo. O
+                // endereço precisa estar em Authentication → URL
+                // Configuration → Redirect URLs, senão o Supabase o ignora.
+                emailRedirectTo: `${ENDERECO_DO_SITE}/dashboard`,
+            },
         });
 
         if (error) {

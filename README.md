@@ -37,6 +37,23 @@ que rodar a versão com o painel administrativo, quem era `moderador` vira
 
 Sem essas variáveis a aplicação falha na inicialização com uma mensagem explícita.
 
+### Domínio e confirmação de e-mail
+
+O site responde em **https://repositoriodenarrativas.com** (constante `DOMINIO`
+em [`vite.config.js`](vite.config.js)). O link do e-mail de confirmação de
+cadastro volta para `https://repositoriodenarrativas.com/dashboard`, já com a
+pessoa logada. Para o Supabase aceitar esse endereço, em **Authentication → URL
+Configuration**:
+
+- **Site URL:** `https://repositoriodenarrativas.com`
+- **Redirect URLs:** acrescente `https://repositoriodenarrativas.com/**` (e
+  `http://localhost:5173/**` para testar localmente)
+
+Endereço fora dessa lista é ignorado, e o Supabase manda a pessoa para o Site
+URL. O domínio antigo, `narrativas-eight.vercel.app`, redireciona para o novo
+(`redirects` em [`vercel.json`](vercel.json)), então links de confirmação
+enviados antes da troca continuam funcionando.
+
 ### Mantendo o Supabase gratuito ativo
 
 O plano gratuito do Supabase pausa o projeto depois de alguns dias sem
