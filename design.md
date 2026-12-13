@@ -252,6 +252,26 @@ Sob `prefers-reduced-motion: reduce` o movimento espacial some por completo —
 fica só opacidade, os deslocamentos e os atrasos de escalonamento vão a zero, e
 toda transição cai para ≤ 150 ms.
 
+## Marca
+
+Duas aspas de abertura — as vozes do acervo — sobre um quadrado de tinta, com
+o fio de acento embaixo: o mesmo grifo que marca o item ativo da nav. Desenhada
+só com formas, sem fonte, para continuar nítida a 16 px.
+
+- Arquivo-fonte: `docs/marca/marca.svg` (cópia servida em `public/favicon.svg`).
+  Cores fixas: tinta `#1a1811`, papel `#f5f3ec`, fio no acento do tema escuro
+  `#65c98c` (o acento claro some sobre a tinta).
+- No masthead ela vem antes do nome, decorativa (`alt=""`): o nome escrito é o
+  texto do link. No tema escuro o quadrado se funde ao papel e ficam as aspas
+  e o fio — é o esperado, não ajuste.
+- `docs/marca/logo-horizontal.png` é a assinatura (marca + nome) para
+  documentos e slides.
+- A imagem de compartilhamento (`public/og.png`, 1200×630) é o masthead em
+  cartaz: marca, versalete mono, nome em Newsreader, fio duplo. A fonte é
+  `docs/marca/og.html`; para regerar:
+  `google-chrome --headless=new --hide-scrollbars --virtual-time-budget=8000
+  --window-size=1200,630 --screenshot=public/og.png file://$PWD/docs/marca/og.html`.
+
 ## Ornamento tipográfico
 
 O que o gênero editorial permite, e este projeto usa:

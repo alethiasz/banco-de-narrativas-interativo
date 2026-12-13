@@ -153,10 +153,18 @@ export const MainLayout = () => {
                 <div className="mx-auto max-w-5xl px-gutter pb-3 pt-6 text-center">
                     <p className="label-caps text-muted">{textos.linhaDoMasthead}</p>
 
+                    {/* A marca é decorativa: o nome escrito é o texto do link. */}
                     <Link
                         to="/"
-                        className="mt-2 inline-block font-display text-mast font-semibold tracking-tight text-ink"
+                        className="mt-2 inline-flex items-center gap-[0.3em] font-display text-mast font-semibold tracking-tight text-ink"
                     >
+                        <img
+                            src="/favicon.svg"
+                            alt=""
+                            width="64"
+                            height="64"
+                            className="h-[0.82em] w-[0.82em] shrink-0"
+                        />
                         {textos.nomeDoSite}
                     </Link>
 

@@ -63,6 +63,7 @@ api/
 supabase/
   schema.sql        # tabelas, RLS e storage
 design.md           # sistema de design travado — leia antes de mexer no visual
+docs/marca/         # marca (SVG), assinatura horizontal e fonte da imagem de compartilhamento
 tokens.css          # export portátil dos tokens (espelha o @theme)
 ```
 

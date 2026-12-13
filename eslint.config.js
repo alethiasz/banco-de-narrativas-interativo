@@ -26,9 +26,10 @@ export default [
             'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
         },
     },
-    // Funções serverless da Vercel: rodam em Node, não no navegador.
+    // Funções serverless da Vercel e a config do Vite: rodam em Node, não no
+    // navegador.
     {
-        files: ['api/**/*.js'],
+        files: ['api/**/*.js', 'vite.config.js'],
         languageOptions: { globals: globals.node },
     },
 ];
