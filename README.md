@@ -30,6 +30,11 @@ A aplicação sobe em http://localhost:5173.
 3. Em **SQL Editor**, execute o conteúdo de [`supabase/schema.sql`](supabase/schema.sql)
    para criar as tabelas e as policies de Row Level Security.
 
+O `schema.sql` pode ser rodado de novo, inteiro, a cada atualização: ele cria o
+que falta e migra o que mudou sem apagar narrativas nem usuários. Na primeira vez
+que rodar a versão com o painel administrativo, quem era `moderador` vira
+`administrador`.
+
 Sem essas variáveis a aplicação falha na inicialização com uma mensagem explícita.
 
 ### Mantendo o Supabase gratuito ativo
@@ -67,13 +72,14 @@ rota cairia no `index.html`.
 ```
 src/
   App.jsx           Rotas da aplicação
-  contexts/         AuthContext — sessão do Supabase
+  contexts/         AuthContext (sessão) e ConteudoContext (conteúdo editável)
   components/ui/    Primitivos de interface (Button, Input)
+  components/admin/ Editor genérico do painel
   layouts/          MainLayout — navbar, conteúdo e rodapé
-  pages/            Uma página por rota
-  lib/              Client do Supabase, seções e queries de narrativa
+  pages/            Uma página por rota; pages/admin/ é o painel
+  lib/              Client do Supabase, conteúdo padrão e queries
 supabase/
-  schema.sql        Tabelas, índices e policies de RLS
+  schema.sql        Tabelas, índices, policies de RLS e storage
 ```
 
 ## Funcionalidades
@@ -84,15 +90,33 @@ supabase/
 - Rascunhos, edição e exclusão pelo painel do autor
 - Fluxo de moderação: `rascunho → em revisão → publicada`
 - Acervo público navegável por seção
-- Painel de moderação: aprovar, rejeitar com justificativa, e filas por status
+- Painel administrativo em `/admin` (link “Administração” no topo, para quem
+  tem papel):
+  - **Narrativas** — aprovar, rejeitar com justificativa, tirar do acervo e
+    remover de vez (com o áudio)
+  - **Usuários** — mudar papel, bloquear e excluir contas
+  - **Conteúdo e abas** — editar textos, eixos, cards, a aba DUA e as seções;
+    criar, editar e excluir abas montadas com blocos. Toda versão salva fica no
+    histórico e dá para voltar ao conteúdo original
+  - **Arquivos** — enviar imagens e PDFs e copiar o link
 
-### Tornando alguém moderador
+### Papéis
 
-Não há interface para isso — é uma ação deliberada, feita no SQL Editor:
+| Papel | Pode |
+|---|---|
+| `participante` | enviar e editar as próprias narrativas |
+| `moderador` | + aprovar, rejeitar e remover narrativas de qualquer pessoa |
+| `administrador` | + usuários, conteúdo, abas e arquivos |
+
+Depois do primeiro administrador, papéis se mudam pelo painel. O primeiro é
+feito no SQL Editor:
 
 ```sql
-update perfis set papel = 'moderador' where id = '<uuid-do-usuario>';
+update perfis set papel = 'administrador' where email = 'pessoa@exemplo.br';
 ```
+
+Ninguém consegue mudar o próprio papel, nem bloquear ou excluir a própria conta
+— assim o site nunca fica sem administrador.
 
 ## Privacidade
 

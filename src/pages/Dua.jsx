@@ -1,18 +1,8 @@
 import React, { useEffect, useId, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { eixoPorId } from '../lib/eixos';
-import {
-    APRESENTACAO,
-    biblioteca,
-    CATEGORIAS_BIBLIOTECA,
-    CONGRESSO,
-    DISSERTACAO,
-    percursos,
-    PRINCIPIO_ORIENTADOR,
-    rotuloDaCategoria,
-    SECOES_DUA,
-    TITULO_PAGINA,
-} from '../lib/dua';
+import { CATEGORIAS_BIBLIOTECA, rotuloDaCategoria, SECOES_DUA } from '../lib/dua';
+import { useConteudo } from '../contexts/conteudo';
+import NotFound from './NotFound';
 import { useTituloDaPagina } from '../lib/titulo';
 import { MarcaDoEixo } from '../components/MarcaDoEixo';
 import { LinkExterno } from '../components/LinkExterno';
@@ -48,6 +38,7 @@ const Filtro = ({ ativo, onClick, children }) => (
 );
 
 function Biblioteca() {
+    const { biblioteca } = useConteudo().dua;
     const [categoria, setCategoria] = useState('todos');
     const rotuloId = useId();
 
@@ -114,17 +105,19 @@ function Biblioteca() {
                             <p className="measure mt-2 text-sm text-ink-2">
                                 {item.resumo}
                             </p>
-                            <p className="measure mt-2 text-sm text-ink">
-                                <span className="font-medium">Para a formação:</span>{' '}
-                                {item.uso}
-                            </p>
-                            {item.link && (
+                            {item.uso && (
+                                <p className="measure mt-2 text-sm text-ink">
+                                    <span className="font-medium">Para a formação:</span>{' '}
+                                    {item.uso}
+                                </p>
+                            )}
+                            {item.link?.href && (
                                 <p className="mt-3 text-sm">
                                     <LinkExterno
                                         href={item.link.href}
                                         idioma={item.link.idioma}
                                     >
-                                        {item.link.rotulo}
+                                        {item.link.rotulo || `Abrir “${item.titulo}”`}
                                     </LinkExterno>
                                 </p>
                             )}
@@ -145,7 +138,8 @@ function Biblioteca() {
  * extra. Os percursos, longos demais para um accordion, são páginas próprias.
  */
 function Dua() {
-    useTituloDaPagina(TITULO_PAGINA);
+    const { dua, eixoPorId } = useConteudo();
+    useTituloDaPagina(dua.ativo === false ? null : dua.titulo);
     const { hash } = useLocation();
     const alvo = hash ? decodeURIComponent(hash.slice(1)) : null;
 
@@ -156,23 +150,27 @@ function Dua() {
         document.getElementById(alvo)?.scrollIntoView({ block: 'start' });
     }, [alvo]);
 
+    if (dua.ativo === false) return <NotFound />;
+
+    const { apresentacao, percursos, dissertacao, congresso } = dua;
+
     return (
         <div className="mx-auto w-full max-w-4xl px-gutter py-section">
             <header>
                 <p className="label-caps reveal text-muted" style={{ '--i': 0 }}>
-                    Formação docente
+                    {dua.rotuloSuperior}
                 </p>
                 <h1
                     className="reveal mt-4 font-display text-display-s font-semibold text-ink"
                     style={{ '--i': 1 }}
                 >
-                    {TITULO_PAGINA}
+                    {dua.titulo}
                 </h1>
                 <p
                     className="measure reveal mt-4 text-md text-ink-2"
                     style={{ '--i': 2 }}
                 >
-                    <span className="mark-band">{PRINCIPIO_ORIENTADOR}</span>
+                    <span className="mark-band">{dua.principio}</span>
                 </p>
 
                 <nav
@@ -203,18 +201,18 @@ function Dua() {
             >
                 <TituloDeSecao id="apresentacao-titulo">Apresentação</TituloDeSecao>
                 <h3 className="mt-6 max-w-[30ch] font-display text-2xl font-semibold text-ink">
-                    {APRESENTACAO.titulo}
+                    {apresentacao.titulo}
                 </h3>
                 <p className="measure mt-6 font-display text-lg leading-snug text-ink">
-                    {APRESENTACAO.pergunta}
+                    {apresentacao.pergunta}
                 </p>
                 <div className="measure mt-6 grid gap-5 text-md leading-relaxed text-ink">
-                    {APRESENTACAO.paragrafos.map((p) => (
-                        <p key={p.slice(0, 32)}>{p}</p>
+                    {apresentacao.paragrafos.map((p, i) => (
+                        <p key={i}>{p}</p>
                     ))}
                 </div>
                 <p className="measure mt-8 border-l-2 border-accent pl-5 text-md leading-relaxed text-ink">
-                    {APRESENTACAO.fechamento}
+                    {apresentacao.fechamento}
                 </p>
             </section>
 
@@ -227,12 +225,7 @@ function Dua() {
                 <TituloDeSecao id="percursos-titulo">
                     Percursos formativos
                 </TituloDeSecao>
-                <p className="measure mt-6 text-ink-2">
-                    Cinco percursos, um para cada eixo do ambiente. Cada um parte de
-                    um excerto da pesquisa e segue por uma leitura problematizadora,
-                    um diálogo com o DUA, perguntas abertas e uma atividade de
-                    formação.
-                </p>
+                <p className="measure mt-6 text-ink-2">{dua.introPercursos}</p>
 
                 <ol className="mt-4">
                     {percursos.map((p) => {
@@ -277,13 +270,7 @@ function Dua() {
                     Fundamentos e biblioteca
                 </TituloDeSecao>
 
-                <p className="measure mt-6 text-ink-2">
-                    As aproximações com o Desenho Universal para a Aprendizagem são
-                    diálogos interpretativos, posteriores à pesquisa — não o seu
-                    fundamento original. As referências abaixo reúnem as diretrizes
-                    do DUA e os estudos críticos que sustentam as leituras dos
-                    percursos.
-                </p>
+                <p className="measure mt-6 text-ink-2">{dua.introFundamentos}</p>
 
                 <section
                     aria-labelledby="dissertacao-titulo"
@@ -296,11 +283,11 @@ function Dua() {
                         A pesquisa de origem
                     </h3>
                     <p className="measure mt-3 font-mono text-xs leading-relaxed text-ink-2">
-                        {DISSERTACAO.referencia}
+                        {dissertacao.referencia}
                     </p>
                     <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-ink-2">
-                        {DISSERTACAO.linkTextoIntegral ? (
-                            <LinkExterno href={DISSERTACAO.linkTextoIntegral}>
+                        {dissertacao.linkTextoIntegral ? (
+                            <LinkExterno href={dissertacao.linkTextoIntegral}>
                                 Ler a dissertação completa
                             </LinkExterno>
                         ) : (
@@ -323,17 +310,17 @@ function Dua() {
             >
                 <TituloDeSecao id="congresso-titulo">Congresso DUA.BR</TituloDeSecao>
                 <h3 className="mt-6 font-display text-2xl font-semibold text-ink">
-                    {CONGRESSO.titulo}
+                    {congresso.titulo}
                 </h3>
                 <div className="measure mt-5 grid gap-4 text-ink">
-                    {CONGRESSO.paragrafos.map((p) => (
-                        <p key={p.slice(0, 32)}>{p}</p>
+                    {congresso.paragrafos.map((p, i) => (
+                        <p key={i}>{p}</p>
                     ))}
                 </div>
 
                 <h4 className="label-caps mt-10 text-muted">Materiais</h4>
                 <ul className="mt-3 border-t border-rule">
-                    {CONGRESSO.materiais.map((m) => (
+                    {congresso.materiais.map((m) => (
                         <li
                             key={m.id}
                             className="grid gap-x-6 gap-y-2 border-b border-rule-2 py-5 sm:grid-cols-[1fr_auto] sm:items-baseline"
@@ -346,7 +333,7 @@ function Dua() {
                             </div>
                             {m.href ? (
                                 <LinkExterno href={m.href} className="text-sm">
-                                    {m.rotuloLink}
+                                    {m.rotuloLink || `Abrir “${m.titulo}”`}
                                 </LinkExterno>
                             ) : (
                                 <p>

@@ -173,9 +173,18 @@ export async function removerAudio(path) {
 }
 
 // ---------------------------------------------------------------------------
-// Moderação — só funciona para quem tem `papel = 'moderador'`; a RLS barra o
+// Moderação — só funciona para moderador ou administrador; a RLS barra o
 // resto, então estas funções falham em vez de vazar dados.
 // ---------------------------------------------------------------------------
+
+/** Quantas narrativas há em cada status — os números do painel. */
+export async function contarPorStatus() {
+    const { data, error } = await supabase.from('narrativas').select('status');
+    if (error) throw error;
+    const contagem = { rascunho: 0, em_revisao: 0, publicada: 0, rejeitada: 0 };
+    for (const { status } of data) contagem[status] = (contagem[status] ?? 0) + 1;
+    return contagem;
+}
 
 /** Fila de revisão, das mais antigas para as mais novas (quem esperou mais vem antes). */
 export async function listarParaModeracao(status = 'em_revisao') {
@@ -199,4 +208,17 @@ export async function moderarNarrativa(id, status, nota = null) {
 
     if (error) throw error;
     return data;
+}
+
+/**
+ * Remove uma narrativa de vez — o texto e o áudio. Não tem volta: o painel
+ * pede confirmação antes. Para só tirar do ar, use `moderarNarrativa` com
+ * 'rejeitada'.
+ */
+export async function removerNarrativa(narrativa) {
+    const { error } = await supabase.from('narrativas').delete().eq('id', narrativa.id);
+    if (error) throw error;
+    // Depois do texto: se o áudio falhar, sobra um arquivo sem dono, não uma
+    // narrativa sem áudio.
+    await removerAudio(narrativa.audio_path).catch(() => {});
 }

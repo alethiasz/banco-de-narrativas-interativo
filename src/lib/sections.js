@@ -1,7 +1,6 @@
 /**
- * Fonte única de verdade das seções do acervo.
- * `src/App.jsx` gera as rotas a partir daqui e `src/pages/Home.jsx` renderiza o
- * índice — assim um link nunca aponta para uma rota inexistente.
+ * Seções do acervo — conteúdo PADRÃO. O painel pode editar nome e descrição
+ * (salvos no banco); quem desenha lê por `useConteudo()`.
  *
  * As seções se distinguem por numeral e rótulo, não por cor: seis pastéis não
  * sobrevivem a daltonismo nem a alto contraste, e o acervo trata de
@@ -52,12 +51,12 @@ export const sections = [
     },
 ];
 
-/** Seções que listam narrativas (excluem o formulário de envio). */
-export const secoesDoAcervo = sections.filter((s) => s.acervo);
+/**
+ * Os slugs aceitos pela coluna `secao` — espelham o CHECK de
+ * supabase/schema.sql. Por isso o painel edita nome e descrição das seções, mas
+ * não cria nem apaga seção: isso exige mudar o banco.
+ */
+export const slugsDoAcervo = sections.filter((s) => s.acervo).map((s) => s.path.slice(1));
 
-/** Slugs aceitos pela coluna `secao` — espelha o CHECK de supabase/schema.sql. */
-export const slugsDoAcervo = secoesDoAcervo.map((s) => s.path.slice(1));
-
-export function secaoPorSlug(slug) {
-    return secoesDoAcervo.find((s) => s.path === `/${slug}`);
-}
+/** Conteúdo padrão das seções (chave 'secoes' no painel). */
+export const secoesPadrao = sections;

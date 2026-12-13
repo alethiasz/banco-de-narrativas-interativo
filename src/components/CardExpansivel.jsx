@@ -2,9 +2,7 @@ import React, { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import { cn } from '../lib/utils';
-import { cardPorId, FONTE_COMUM } from '../lib/cards';
-import { eixoPorId } from '../lib/eixos';
-import { percursoDoExcerto } from '../lib/dua';
+import { useConteudo } from '../contexts/conteudo';
 import { DiagramaNEE } from './DiagramaNEE';
 
 /**
@@ -50,6 +48,7 @@ export const CardExpansivel = ({ card, abertoInicialmente = false }) => {
     const [aberto, setAberto] = useState(abertoInicialmente);
     const painelId = useId();
     const tituloId = `${painelId}-titulo`;
+    const { eixoPorId, cardPorId, percursoDoExcerto, textos } = useConteudo();
     const eixo = eixoPorId(card.eixo);
     const Icon = card.icon;
 
@@ -150,9 +149,13 @@ export const CardExpansivel = ({ card, abertoInicialmente = false }) => {
                                 {card.notaDeCard}
                             </p>
                         )}
-                        <div className="mt-6">
-                            <DiagramaNEE />
-                        </div>
+                        {/* O diagrama é o do E3-C02 (§4); outro card
+                            conceitual criado no painel não herda o desenho. */}
+                        {card.id === 'E3-C02' && (
+                            <div className="mt-6">
+                                <DiagramaNEE />
+                            </div>
+                        )}
                     </Bloco>
                 ) : (
                     <Bloco titulo="Vozes">
@@ -195,9 +198,9 @@ export const CardExpansivel = ({ card, abertoInicialmente = false }) => {
 
                 <Bloco titulo="Questões que ficam">
                     <ul className="measure grid gap-3">
-                        {card.questoes.map((q) => (
+                        {card.questoes.map((q, i) => (
                             <li
-                                key={q}
+                                key={i}
                                 className="grid grid-cols-[auto_1fr] gap-x-3 text-ink"
                             >
                                 <span
@@ -247,7 +250,7 @@ export const CardExpansivel = ({ card, abertoInicialmente = false }) => {
                 )}
 
                 <p className="mt-8 font-mono text-xs text-muted">
-                    Fonte: {card.fonte}. {FONTE_COMUM}
+                    Fonte: {card.fonte}. {textos.fonteComumDosCards}
                 </p>
             </div>
         </article>

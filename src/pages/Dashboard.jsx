@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/auth';
 import { listarMinhas, STATUS } from '../lib/narrativas';
-import { secaoPorSlug } from '../lib/sections';
+import { useConteudo } from '../contexts/conteudo';
 import { Badge } from '../components/ui/Badge';
 import { PageSpinner } from '../components/ui/Spinner';
 import { EmptyState } from '../components/EmptyState';
@@ -23,6 +23,7 @@ const Contagem = ({ valor, label }) => (
 );
 
 function Dashboard() {
+    const { secaoPorSlug } = useConteudo();
     useTituloDaPagina('Painel');
     const { user } = useAuth();
     const nome =

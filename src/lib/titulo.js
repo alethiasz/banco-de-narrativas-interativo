@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
-
-const NOME_DO_SITE = 'Banco de Narrativas';
+import { useConteudo } from '../contexts/conteudo';
 
 /**
  * Título da aba do navegador por página (WCAG 2.2 — 2.4.2 Página com título).
@@ -14,8 +13,10 @@ const NOME_DO_SITE = 'Banco de Narrativas';
  * escrevesse um título ele apagaria o "Página não encontrada".
  */
 export function useTituloDaPagina(titulo) {
+    // O nome do site é editável no painel (Textos gerais).
+    const { nomeDoSite } = useConteudo().textos;
     useEffect(() => {
         if (!titulo) return;
-        document.title = `${titulo} · ${NOME_DO_SITE}`;
-    }, [titulo]);
+        document.title = `${titulo} · ${nomeDoSite}`;
+    }, [titulo, nomeDoSite]);
 }

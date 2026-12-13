@@ -1,18 +1,3 @@
-import {
-    Accessibility,
-    Building2,
-    ClipboardList,
-    Eye,
-    GraduationCap,
-    Layers,
-    Network,
-    Presentation,
-    Scale,
-    Target,
-    UserRound,
-    Users,
-} from 'lucide-react';
-
 /**
  * Os treze cards do Produto Educacional "Entre vozes, práticas e pertencimentos".
  *
@@ -36,8 +21,11 @@ import {
  * ---------------------------------------------------------------------------
  *
  * Campos conforme §5. `ativo: false` despublica sem excluir.
+ *
+ * Isto é o conteúdo PADRÃO; o painel pode substituir a lista inteira (salva no
+ * banco). Busca, filtros e relações vivem em src/lib/conteudo.js.
  */
-export const cards = [
+export const cardsPadrao = [
     // -----------------------------------------------------------------------
     // Eixo 1 — Inclusão como direito, acolhimento e pertencimento
     // -----------------------------------------------------------------------
@@ -50,7 +38,7 @@ export const cards = [
         titulo: 'Quando a inclusão ganha forma',
         tema: 'Acessibilidade física como marcador de inclusão',
         tags: ['acessibilidade', 'pertencimento'],
-        icon: Accessibility,
+        icone: 'Accessibility',
         iconeRotulo: 'Acessibilidade',
         teaser:
             'Rampas, elevador, corrimãos e outros recursos aparecem como sinais imediatamente reconhecíveis da inclusão.',
@@ -91,7 +79,7 @@ export const cards = [
         titulo: 'Tem estrutura, tem política pública, tem grupo de apoio',
         tema: 'Institucionalização da inclusão',
         tags: ['política pública', 'NAPNE'],
-        icon: Building2,
+        icone: 'Building2',
         iconeRotulo: 'Instituição e rede',
         teaser:
             'A inclusão aparece como algo sustentado por políticas, recursos, setores especializados e práticas que continuam em construção.',
@@ -133,7 +121,7 @@ export const cards = [
         titulo: 'Redes que sustentam percursos',
         tema: 'NAPNE, CAEP, escuta e acompanhamento',
         tags: ['NAPNE', 'acompanhamento'],
-        icon: Network,
+        icone: 'Network',
         iconeRotulo: 'Rede de apoio',
         teaser:
             'A inclusão também é produzida por relações de escuta, cooperação, cuidado e acompanhamento.',
@@ -181,7 +169,7 @@ export const cards = [
         titulo: 'Inclusão também acontece entre estudantes',
         tema: 'Pertencimento e relações entre pares',
         tags: ['pertencimento'],
-        icon: Users,
+        icone: 'Users',
         iconeRotulo: 'Pessoas e pertencimento',
         teaser:
             'Antes do diagnóstico, a narrativa apresenta uma colega, suas relações e as formas de participação construídas pela turma.',
@@ -221,7 +209,7 @@ export const cards = [
         titulo: 'Achei que era boa aluna, mas aqui não sei',
         tema: 'Cultura de excelência e autoavaliação',
         tags: ['normalização', 'excelência'],
-        icon: UserRound,
+        icone: 'UserRound',
         iconeRotulo: 'Espelho e desempenho',
         teaser:
             'Novas referências de desempenho reorganizam o modo como estudantes avaliam a si mesmos.',
@@ -262,7 +250,7 @@ export const cards = [
         titulo: 'Tu não pode ser qualquer estudante',
         tema: 'Pressão, performatividade e estudante esperado',
         tags: ['normalização', 'excelência'],
-        icon: Target,
+        icone: 'Target',
         iconeRotulo: 'Alvo e pressão',
         teaser:
             'A pressão para corresponder a um modelo de excelência torna visíveis normas sobre quem deve ser o estudante da instituição.',
@@ -298,7 +286,7 @@ export const cards = [
         titulo: 'Como descrevemos um estudante bem-sucedido?',
         tema: 'Responsabilidade, dedicação, participação e desempenho',
         tags: ['normalização', 'excelência'],
-        icon: ClipboardList,
+        icone: 'ClipboardList',
         iconeRotulo: 'Perfil e checklist',
         teaser:
             'Responsabilidade, participação, dedicação, organização e desempenho formam uma figura recorrente do estudante desejável.',
@@ -357,7 +345,7 @@ export const cards = [
         tags: ['diagnóstico', 'pertencimento'],
         // O material (§4, E3-C01) pede explicitamente: não associar deficiência
         // a ícones médicos. `Eye` marca visibilidade e identidade, não patologia.
-        icon: Eye,
+        icone: 'Eye',
         iconeRotulo: 'Visibilidade e identidade',
         teaser:
             'Diagnóstico, visibilidade e pertencimento entram em tensão quando o estudante negocia como quer ser reconhecido.',
@@ -393,7 +381,7 @@ export const cards = [
         titulo: 'Como se produz um estudante com NEE?',
         tema: 'Achado: a categoria como produção discursiva',
         tags: ['discurso', 'diagnóstico'],
-        icon: Network,
+        icone: 'Network',
         iconeRotulo: 'Rede e nomeação',
         teaser:
             'Achado central: a categoria “estudante com NEE” não corresponde a uma identidade previamente dada; ela se torna inteligível em uma rede de discursos e práticas.',
@@ -428,7 +416,7 @@ export const cards = [
         titulo: 'O que é o mínimo?',
         tema: 'Adaptação curricular e expectativa institucional',
         tags: ['currículo', 'normalização'],
-        icon: Scale,
+        icone: 'Scale',
         iconeRotulo: 'Balança e currículo',
         teaser:
             'A adaptação curricular faz emergir perguntas sobre formação, responsabilidade e critérios de aprendizagem.',
@@ -465,7 +453,7 @@ export const cards = [
         titulo: 'Formação, certificação e mundo do trabalho',
         tema: 'Critérios de sucesso e formação profissional',
         tags: ['currículo', 'trabalho'],
-        icon: GraduationCap,
+        icone: 'GraduationCap',
         iconeRotulo: 'Diploma e trabalho',
         teaser:
             'A formação técnica coloca em tensão certificação, aprendizagem, expectativas profissionais e trajetórias singulares.',
@@ -509,7 +497,7 @@ export const cards = [
         titulo: 'Quando ensinar parece não ser suficiente',
         tema: 'Docência S/A, motivação e responsabilização',
         tags: ['docência', 'normalização'],
-        icon: Presentation,
+        icone: 'Presentation',
         iconeRotulo: 'Docência e engajamento',
         teaser:
             'A docência contemporânea é convocada a ensinar, adaptar, motivar, engajar e produzir resultados.',
@@ -550,7 +538,7 @@ export const cards = [
         tema: 'Precarização e condições concretas de trabalho',
         tags: ['docência', 'condições de trabalho'],
         // §4, TR-C02: evitar ícones de sobrecarga dramáticos.
-        icon: Layers,
+        icone: 'Layers',
         iconeRotulo: 'Condições de trabalho',
         teaser:
             'Conhecer singularidades, adaptar práticas e acompanhar percursos depende de condições concretas de trabalho.',
@@ -580,60 +568,3 @@ export const cards = [
 ];
 
 /** Linha de crédito comum a todos os cards (§4, rodapé de cada especificação). */
-export const FONTE_COMUM =
-    'Dissertação de mestrado, Capítulos 4 e 5 — excertos dos grupos focais da pesquisa (2026).';
-
-export const cardsAtivos = cards.filter((c) => c.ativo);
-
-export function cardsDoEixo(eixoId) {
-    return cardsAtivos
-        .filter((c) => c.eixo === eixoId)
-        .sort((a, b) => a.ordem - b.ordem);
-}
-
-/** Cards transversais que o material manda exibir também dentro de um eixo. */
-export function relacionadosAoEixo(eixoId) {
-    return cardsAtivos.filter((c) => c.eixosRelacionados?.includes(eixoId));
-}
-
-export function cardPorSlug(slug) {
-    return cardsAtivos.find((c) => c.slug === slug);
-}
-
-export function cardPorId(id) {
-    return cardsAtivos.find((c) => c.id === id);
-}
-
-/** Todas as tags em uso, ordenadas em pt-BR. */
-export const todasAsTags = [
-    ...new Set(cardsAtivos.flatMap((c) => c.tags)),
-].sort((a, b) => a.localeCompare(b, 'pt-BR'));
-
-/**
- * Busca por palavra-chave (§7: "navegar por eixo, tema/tag e busca").
- * Cobre título, teaser, tema, tags, análise, questões e o texto dos excertos —
- * quem procura por uma frase que leu num depoimento precisa achar o card.
- */
-export function buscarCards(termo, { eixo, tag } = {}) {
-    const alvo = termo.trim().toLowerCase();
-
-    return cardsAtivos.filter((c) => {
-        if (eixo && c.eixo !== eixo) return false;
-        if (tag && !c.tags.includes(tag)) return false;
-        if (!alvo) return true;
-
-        const corpo = [
-            c.titulo,
-            c.teaser,
-            c.tema,
-            c.paraPensar,
-            ...c.tags,
-            ...c.questoes,
-            ...c.excertos.map((e) => e.texto),
-        ]
-            .join(' ')
-            .toLowerCase();
-
-        return corpo.includes(alvo);
-    });
-}

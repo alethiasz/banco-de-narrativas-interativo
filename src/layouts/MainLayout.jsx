@@ -2,8 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Link, NavLink, Outlet, useLocation, useMatch } from 'react-router-dom';
 import { LogOut } from 'lucide-react';
 import { useAuth } from '../contexts/auth';
-import { eixos } from '../lib/eixos';
-import { PATH_DUA, TITULO_ABA } from '../lib/dua';
+import { useConteudo } from '../contexts/conteudo';
 import { BotaoTema } from '../components/BotaoTema';
 import { cn } from '../lib/utils';
 
@@ -80,6 +79,7 @@ function useFocoNaTrocaDeRota(mainRef) {
  */
 export const MainLayout = () => {
     const { user, ehModerador, signOut } = useAuth();
+    const { textos, menu } = useConteudo();
     const inicial = (user?.user_metadata?.name || user?.email || 'U').charAt(0);
     const mainRef = useRef(null);
     useFocoNaTrocaDeRota(mainRef);
@@ -123,8 +123,11 @@ export const MainLayout = () => {
                                     Minhas narrativas
                                 </Link>
                                 {ehModerador && (
-                                    <Link to="/moderacao" className={linkFino}>
-                                        Moderação
+                                    <Link
+                                        to="/admin"
+                                        className={cn(linkFino, 'font-semibold text-ink')}
+                                    >
+                                        Administração
                                     </Link>
                                 )}
                                 <span
@@ -148,28 +151,23 @@ export const MainLayout = () => {
 
                 {/* Masthead */}
                 <div className="mx-auto max-w-5xl px-gutter pb-3 pt-6 text-center">
-                    <p className="label-caps text-muted">
-                        Entre vozes, práticas e pertencimentos · Experiências de
-                        inclusão na EPTNM
-                    </p>
+                    <p className="label-caps text-muted">{textos.linhaDoMasthead}</p>
 
                     <Link
                         to="/"
                         className="mt-2 inline-block font-display text-mast font-semibold tracking-tight text-ink"
                     >
-                        Banco de Narrativas
+                        {textos.nomeDoSite}
                     </Link>
 
                     <nav aria-label="Eixos do ambiente" className="mt-4">
                         <ul className="flex flex-wrap items-baseline justify-center gap-x-5 gap-y-2">
-                            {eixos.map((eixo) => (
-                                <li key={eixo.id}>
-                                    <ItemSecao to={eixo.path}>{eixo.curto}</ItemSecao>
+                            {/* Eixos, aba DUA e abas criadas no painel. */}
+                            {menu.map((item) => (
+                                <li key={item.to}>
+                                    <ItemSecao to={item.to}>{item.rotulo}</ItemSecao>
                                 </li>
                             ))}
-                            <li>
-                                <ItemSecao to={PATH_DUA}>{TITULO_ABA}</ItemSecao>
-                            </li>
                             <li>
                                 <ItemSecao to="/busca">Buscar</ItemSecao>
                             </li>
@@ -198,15 +196,7 @@ export const MainLayout = () => {
             <footer className="mt-section border-t border-rule">
                 <div className="mx-auto max-w-5xl px-gutter py-8">
                     <p className="measure font-mono text-xs leading-relaxed text-muted">
-                        REFERÊNCIA-BASE — BIASUS, Melânia Cristina.{' '}
-                        <cite className="not-italic">
-                            Percursos acadêmicos de estudantes com Necessidades
-                            Educacionais Específicas (NEE) nos cursos técnicos
-                            integrados ao ensino médio: um estudo no IFRS Campus
-                            Rolante.
-                        </cite>{' '}
-                        Dissertação (Mestrado em Educação) — Universidade Estadual do
-                        Rio Grande do Sul, 2026.
+                        {textos.rodape}
                     </p>
                 </div>
             </footer>

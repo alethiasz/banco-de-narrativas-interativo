@@ -65,7 +65,8 @@ arquétipos de componente.
   páginas que precisam convencer", e a Home precisa dar vontade de ler **e** de
   contribuir.
 - **Índice — `Index-First`** · eixos, busca, seções do acervo, Minhas
-  Narrativas, Moderação, Painel.
+  Narrativas, Painel, e as telas do painel administrativo (`/admin`,
+  Narrativas, Usuários, Conteúdo, Arquivos).
   A página *é* uma lista. Sem hero — o masthead já carrega o tipo grande.
   Numeral em escala de display empilhado **acima** do título (nunca ao lado:
   rótulo-à-esquerda com heading-à-direita é o tell editorial-templado), depois
@@ -281,6 +282,27 @@ programaticamente, e o `<details>` comunica isso por outro caminho.
   layout e não comunica nada.
 - O `slug` de cada card é endereçável por hash (`/eixos/eixo-2#estudante-bem-sucedido`),
   para dar para levar um card específico a uma formação.
+
+## Painel administrativo
+
+Quem administra não é designer nem programador: o painel troca liberdade por
+previsibilidade.
+
+- **Uma navegação de áreas** sob o masthead, sempre no mesmo lugar, com o fio de
+  acento na área corrente. Cada área só aparece para quem tem o papel.
+- **O editor de conteúdo é um Long Document de formulário**: rótulo acima,
+  ajuda abaixo com altura reservada, itens longos em sanfona (o título do item
+  é o botão, como no card). O formulário nasce do esquema em
+  `src/lib/esquemas.js` — nada de tela desenhada à mão por coleção.
+- **Barra de ações presa ao pé** (`sticky`, fio de tinta acima): o estado
+  ("Há alterações não salvas") e os dois botões — `Descartar alterações`
+  (silencioso) e `Salvar` (o único sólido da tela).
+- **Blocos de aba** têm um só jeito de aparecer, no padrão Long Document:
+  o administrador escolhe o que dizer, não a cor ou a fonte. Imagem sem texto
+  alternativo não salva e não aparece.
+- **Confirmação na linha**, não em modal: a caixa `flag-soft` toma o lugar dos
+  botões, com o verbo irreversível escrito (`Remover de vez`, `Excluir de vez`)
+  e o foco já dentro dela.
 
 ## Navegação entre rotas
 

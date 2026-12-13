@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { eixos, PRINCIPIO_EDITORIAL } from '../lib/eixos';
-import { cardsDoEixo, cardsAtivos } from '../lib/cards';
-import { secaoPorSlug } from '../lib/sections';
+import { useConteudo } from '../contexts/conteudo';
 import { listarUltimasPublicadas } from '../lib/narrativas';
 import { useTituloDaPagina } from '../lib/titulo';
 
@@ -21,7 +19,8 @@ const assinatura = (n) =>
  * tipo grande na home é exatamente isso.
  */
 function Home() {
-    useTituloDaPagina('Entre vozes, práticas e pertencimentos');
+    const { textos, eixos, cards, cardsDoEixo, secaoPorSlug } = useConteudo();
+    useTituloDaPagina(textos.homeTitulo);
     const [ultimas, setUltimas] = useState(null);
 
     useEffect(() => {
@@ -41,30 +40,28 @@ function Home() {
             {/* 1 · Declaração */}
             <section className="mx-auto w-full max-w-5xl px-gutter pb-14 pt-section">
                 <p className="label-caps reveal text-muted" style={{ '--i': 0 }}>
-                    Ambiente digital interativo de formação e problematização
+                    {textos.homeRotulo}
                 </p>
 
                 <h1
                     className="reveal mt-4 max-w-[16ch] font-display text-display font-semibold text-ink"
                     style={{ '--i': 1 }}
                 >
-                    Entre vozes, práticas e pertencimentos
+                    {textos.homeTitulo}
                 </h1>
 
                 <p
                     className="measure reveal mt-6 text-md text-ink-2"
                     style={{ '--i': 2 }}
                 >
-                    Experiências de inclusão na Educação Profissional Técnica de Nível
-                    Médio, a partir de excertos de grupos focais com estudantes e
-                    docentes.
+                    {textos.homeSubtitulo}
                 </p>
 
                 <p
                     className="measure reveal mt-4 text-sm text-ink-2"
                     style={{ '--i': 3 }}
                 >
-                    <span className="mark-band">{PRINCIPIO_EDITORIAL}</span>
+                    <span className="mark-band">{textos.principioEditorial}</span>
                 </p>
             </section>
 
@@ -74,7 +71,7 @@ function Home() {
                     <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-ink pb-2">
                         <h2 className="label-caps text-muted">Eixos</h2>
                         <p className="label-caps text-muted">
-                            {cardsAtivos.length} cards
+                            {cards.length} {cards.length === 1 ? 'card' : 'cards'}
                         </p>
                     </div>
 
@@ -140,20 +137,10 @@ function Home() {
             {/* 3 · Amarração editorial — §9 do material técnico */}
             <section className="band-ink">
                 <div className="mx-auto w-full max-w-5xl px-gutter py-section">
-                    <p className="measure text-dim">
-                        As narrativas reunidas neste ambiente mostram que a inclusão
-                        amplia possibilidades de acesso, permanência, participação e
-                        pertencimento. Ao mesmo tempo, essas práticas produzem modos de
-                        reconhecer os sujeitos, acompanhar seus percursos e estabelecer
-                        referências sobre aprendizagem, autonomia, docência e sucesso
-                        escolar. A proposta do ambiente é manter essas questões abertas
-                        à reflexão coletiva, sem oferecer modelos únicos de inclusão.
-                    </p>
+                    <p className="measure text-dim">{textos.homeFechamentoTexto}</p>
 
                     <p className="mt-10 max-w-[26ch] font-display text-2xl leading-snug text-on-band md:max-w-[32ch] md:text-3xl">
-                        Que outras formas de existir, aprender, ensinar e pertencer
-                        podem tornar-se possíveis quando deixamos de tomar como natural
-                        aquilo que aprendemos a reconhecer como normal?
+                        {textos.homeFechamentoPergunta}
                     </p>
                 </div>
             </section>
@@ -167,12 +154,7 @@ function Home() {
                     </Link>
                 </div>
 
-                <p className="measure mt-6 text-md text-ink-2">
-                    Além dos excertos da pesquisa, este ambiente recebe narrativas de
-                    quem quiser contribuir. Escreva, grave em áudio, ou as duas coisas —
-                    e publique com ou sem o seu nome. Toda narrativa passa por revisão
-                    antes de entrar no acervo.
-                </p>
+                <p className="measure mt-6 text-md text-ink-2">{textos.homeAcervoTexto}</p>
 
                 {ultimas?.length > 0 && (
                     <ul className="mt-8 grid gap-x-10 gap-y-8 md:grid-cols-3">

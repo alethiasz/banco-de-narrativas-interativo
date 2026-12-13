@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Search } from 'lucide-react';
-import { buscarCards, todasAsTags } from '../lib/cards';
-import { eixos, eixoPorId } from '../lib/eixos';
+import { useConteudo } from '../contexts/conteudo';
 import { MarcaDoEixo } from '../components/MarcaDoEixo';
 import { Field } from '../components/ui/Field';
 import { Input } from '../components/ui/Input';
@@ -33,6 +32,7 @@ const Tag = ({ ativa, children, onClick }) => (
  * lembra de uma frase que ouviu numa formação precisa achar o card por ela.
  */
 function Busca() {
+    const { buscarCards, todasAsTags, eixos, eixoPorId } = useConteudo();
     useTituloDaPagina('Buscar no ambiente');
     const [termo, setTermo] = useState('');
     const [eixoFiltro, setEixoFiltro] = useState(null);

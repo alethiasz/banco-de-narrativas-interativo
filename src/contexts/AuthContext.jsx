@@ -46,7 +46,13 @@ export const AuthProvider = ({ children }) => {
         session,
         user,
         perfil,
-        ehModerador: perfil?.papel === 'moderador',
+        // Conta bloqueada perde os poderes no banco (ver eh_moderador() em
+        // supabase/schema.sql); aqui a interface acompanha.
+        ehModerador:
+            perfil?.ativo !== false &&
+            ['moderador', 'administrador'].includes(perfil?.papel),
+        ehAdmin: perfil?.ativo !== false && perfil?.papel === 'administrador',
+        bloqueado: perfil?.ativo === false,
         signOut: () => supabase.auth.signOut(),
     };
 

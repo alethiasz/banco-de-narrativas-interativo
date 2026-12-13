@@ -43,6 +43,19 @@ só por cor, rótulo acima do campo com `aria-describedby`.
 | Ida e volta eixo ↔ percurso | No card, o link sai do excerto correspondente; no percurso, “No eixo original” volta ao card já aberto |
 | Congresso e dissertação | Estado “Em breve” (texto + cor) no lugar de arquivo inexistente |
 
+### Painel administrativo (`/admin`)
+
+| Componente | Como ficou |
+| --- | --- |
+| Áreas do painel | `<nav>` rotulado, sempre no topo, com `aria-current` na área; só aparecem as áreas do papel |
+| Editor de conteúdo | Todo campo com rótulo visível e ajuda ligada por `aria-describedby`; itens longos em sanfona com `aria-expanded` |
+| Erros ao salvar | Resumo em `role="alert"` recebe o foco e lista os erros como botões que levam ao campo; cada campo mostra o próprio erro; o item com erro abre sozinho |
+| Mover e remover itens | Botões de ícone com nome completo (“Mover parágrafo 2 para cima”); o foco segue o item que andou; o resultado é anunciado em `role="status"` |
+| Item novo | O foco vai para o primeiro campo dele |
+| Imagem em aba | Texto alternativo obrigatório: sem ele, não salva e não aparece no site |
+| Confirmações irreversíveis | Na própria linha, com o foco já dentro; “Cancelar” devolve o foco ao botão de origem; depois de remover, o foco vai para a lista |
+| Controles repetidos por pessoa | Nome da pessoa em texto oculto (“Bloquear Participante Teste”) |
+
 ## Testes executados — 13/12/2026
 
 Navegador embutido (Chromium), servidor de desenvolvimento e build de produção.
@@ -58,6 +71,7 @@ Navegador embutido (Chromium), servidor de desenvolvimento e build de produção
 | — | Âncoras entre rotas | ✅ `/dua#percursos` e `/eixos/eixo-2#…` rolam até o alvo e põem o foco nele |
 | — | Tema escuro | ✅ axe sem violações no tema escuro em 14 rotas públicas, com todos os cards abertos e um filtro ativo; e no tema claro em 6 rotas. Botão alterna por teclado, foco fica nele, a escolha sobrevive a recarregar e vence a preferência do sistema |
 | — | Portão editorial em produção | ✅ Com `validado: false`, o build de produção não renderiza excerto nem créditos |
+| — | Painel administrativo (Supabase local, contas de teste) | ✅ axe sem violações nas 10 telas do painel e numa aba criada por ele, nos temas claro e escuro, com a primeira sanfona aberta. Sem rolagem horizontal em 320 px. Validação: foco vai ao resumo, e o link do resumo leva ao campo. Moderador vê só “Narrativas”; “Usuários” dá 404 para ele |
 | — | Auditoria automática — axe-core 4 (regras WCAG 2.0/2.1/2.2 A e AA + boas práticas) | ✅ Zero violações em `/`, `/dua`, dois percursos, os cinco eixos, `/busca`, `/login`, `/register` e 404. Antes da correção, os botões dos cards nos eixos falhavam em `label-content-name-mismatch` (2.5.3): o `aria-label` tinha só o título e o botão mostrava também chamada e código. Agora só o título fica dentro do botão |
 
 ## Pendências — precisam de gente, não de código
@@ -66,13 +80,15 @@ Navegador embutido (Chromium), servidor de desenvolvimento e build de produção
       do “Copiar reflexão” (roteiro 6).
 - [ ] **VoiceOver/TalkBack** no celular, em retrato (roteiro 8).
 - [ ] Zoom de texto a 200 % só na fonte (não na página) — roteiro 7.
-- [ ] Auditoria com WAVE e Lighthouse, e com axe nas rotas que exigem login
-      (painel, minhas narrativas, moderação, envio) — a do axe acima cobriu só
-      as rotas públicas.
+- [ ] Auditoria com WAVE e Lighthouse, e com axe em minhas narrativas e envio
+      (o painel administrativo já passou no axe).
+- [ ] Leitor de tela no editor do painel: sanfonas, mover/remover itens e o
+      resumo de erros.
 - [ ] Teste com estudantes e profissionais que usam tecnologia assistiva.
 - [ ] Validação editorial do §9 da especificação (excertos, quadros, páginas,
-      referências, dados do congresso) — depois disso, `validado: true` em
-      `src/lib/dua.js`.
+      referências, dados do congresso) — depois disso, marcar “Excerto aprovado
+      pela coordenação” em cada percurso, no painel (Conteúdo e abas → Aba
+      “Narrativas e DUA”).
 
 ## Problemas encontrados fora da aba DUA (não corrigidos)
 

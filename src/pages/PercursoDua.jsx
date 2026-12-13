@@ -1,15 +1,8 @@
 import React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { eixoPorId } from '../lib/eixos';
-import { cardPorId } from '../lib/cards';
-import {
-    excertoVisivel,
-    PATH_DUA,
-    percursoPorSlug,
-    percursos,
-    TITULO_ABA,
-} from '../lib/dua';
+import { PATH_DUA } from '../lib/dua';
+import { useConteudo } from '../contexts/conteudo';
 import { useTituloDaPagina } from '../lib/titulo';
 import { MarcaDoEixo } from '../components/MarcaDoEixo';
 import { DiarioDeReflexao } from '../components/DiarioDeReflexao';
@@ -35,6 +28,7 @@ const Bloco = ({ id, titulo, children, className }) => (
  * não mostra nem o excerto nem os créditos — ver o portão em src/lib/dua.js.
  */
 const Excerto = ({ percurso, eixo }) => {
+    const { excertoVisivel } = useConteudo();
     if (!excertoVisivel(percurso)) {
         return (
             <p
@@ -71,10 +65,13 @@ const Excerto = ({ percurso, eixo }) => {
 };
 
 function Conteudo({ slug }) {
-    const percurso = percursoPorSlug(slug);
-    useTituloDaPagina(percurso ? `${percurso.titulo} · ${TITULO_ABA}` : null);
+    const { dua, percursoPorSlug, eixoPorId, cardPorId } = useConteudo();
+    const percurso = dua.ativo === false ? null : percursoPorSlug(slug);
+    useTituloDaPagina(percurso ? `${percurso.titulo} · ${dua.rotuloMenu}` : null);
 
     if (!percurso) return <NotFound />;
+
+    const { percursos } = dua;
 
     const eixo = eixoPorId(percurso.eixo);
     const card = percurso.origem ? cardPorId(percurso.origem.cardId) : null;
@@ -94,7 +91,7 @@ function Conteudo({ slug }) {
                 <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-ink-2">
                     <li>
                         <Link to={PATH_DUA} className="link-type">
-                            {TITULO_ABA}
+                            {dua.rotuloMenu}
                         </Link>
                     </li>
                     <li aria-hidden="true">/</li>
@@ -125,25 +122,25 @@ function Conteudo({ slug }) {
 
             <Bloco id="leitura" titulo="Leitura problematizadora">
                 <div className="measure grid gap-4 text-md leading-relaxed text-ink">
-                    {percurso.leitura.map((p) => (
-                        <p key={p.slice(0, 32)}>{p}</p>
+                    {percurso.leitura.map((p, i) => (
+                        <p key={i}>{p}</p>
                     ))}
                 </div>
             </Bloco>
 
             <Bloco id="dialogo" titulo="Diálogo com o DUA">
                 <div className="measure grid gap-4 text-md leading-relaxed text-ink">
-                    {percurso.dialogo.map((p) => (
-                        <p key={p.slice(0, 32)}>{p}</p>
+                    {percurso.dialogo.map((p, i) => (
+                        <p key={i}>{p}</p>
                     ))}
                 </div>
             </Bloco>
 
             <Bloco id="perguntas" titulo="Perguntas para reflexão">
                 <ul className="measure grid gap-3">
-                    {percurso.perguntas.map((q) => (
+                    {percurso.perguntas.map((q, i) => (
                         <li
-                            key={q}
+                            key={i}
                             className="grid grid-cols-[auto_1fr] gap-x-3 text-ink"
                         >
                             <span

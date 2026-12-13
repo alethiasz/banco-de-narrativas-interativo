@@ -1,27 +1,30 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+    contarPorStatus,
     listarParaModeracao,
     moderarNarrativa,
+    removerNarrativa,
     urlDoAudio,
     STATUS,
-} from '../lib/narrativas';
-import { secaoPorSlug } from '../lib/sections';
-import { Button } from '../components/ui/Button';
-import { Badge } from '../components/ui/Badge';
-import { Select } from '../components/ui/Select';
-import { Textarea } from '../components/ui/Textarea';
-import { Field } from '../components/ui/Field';
-import { PageSpinner } from '../components/ui/Spinner';
-import { EmptyState } from '../components/EmptyState';
-import { ErrorState } from '../components/ErrorState';
-import { AudioPlayer } from '../components/AudioPlayer';
-import { useTituloDaPagina } from '../lib/titulo';
+} from '../../lib/narrativas';
+import { useConteudo } from '../../contexts/conteudo';
+import { CabecalhoAdmin } from '../../components/admin/CabecalhoAdmin';
+import { Button } from '../../components/ui/Button';
+import { Badge } from '../../components/ui/Badge';
+import { Select } from '../../components/ui/Select';
+import { Textarea } from '../../components/ui/Textarea';
+import { Field } from '../../components/ui/Field';
+import { PageSpinner } from '../../components/ui/Spinner';
+import { EmptyState } from '../../components/EmptyState';
+import { ErrorState } from '../../components/ErrorState';
+import { AudioPlayer } from '../../components/AudioPlayer';
+import { useTituloDaPagina } from '../../lib/titulo';
 
 const FILAS = [
     { valor: 'em_revisao', label: 'Aguardando revisão' },
     { valor: 'publicada', label: 'Publicadas' },
-    { valor: 'rejeitada', label: 'Rejeitadas' },
+    { valor: 'rejeitada', label: 'Rejeitadas ou fora do ar' },
 ];
 
 const formatarData = (iso) =>
@@ -31,11 +34,28 @@ const formatarData = (iso) =>
         year: 'numeric',
     });
 
-function ItemDaFila({ narrativa, onModerar, ocupado }) {
+function ItemDaFila({ narrativa, onModerar, onRemover, ocupado }) {
+    const { secaoPorSlug } = useConteudo();
     const [audioUrl, setAudioUrl] = useState(null);
     const [rejeitando, setRejeitando] = useState(false);
+    const [removendo, setRemovendo] = useState(false);
+    const base = `narrativa-${narrativa.id}`;
+    // A caixa de confirmação toma o lugar dos botões: o foco vai junto, e
+    // volta ao botão de origem no "Cancelar".
+    const abrir = (setter, alvo) => {
+        setter(true);
+        setTimeout(() => {
+            const el = document.getElementById(alvo);
+            (el?.querySelector('textarea') ?? el)?.focus();
+        }, 0);
+    };
+    const fechar = (setter, alvo) => {
+        setter(false);
+        setTimeout(() => document.getElementById(alvo)?.focus(), 0);
+    };
     const [nota, setNota] = useState('');
     const secao = secaoPorSlug(narrativa.secao);
+    const publicada = narrativa.status === 'publicada';
 
     useEffect(() => {
         if (!narrativa.audio_path) return undefined;
@@ -89,10 +109,42 @@ function ItemDaFila({ narrativa, onModerar, ocupado }) {
                 </div>
             )}
 
-            {rejeitando ? (
-                <div className="mt-6 max-w-xl">
+            {removendo ? (
+                <div
+                    id={`${base}-confirmar`}
+                    tabIndex={-1}
+                    className="mt-6 max-w-xl rounded-edge border border-flag bg-flag-soft px-4 py-4"
+                    role="group"
+                    aria-labelledby={`remover-${narrativa.id}`}
+                >
+                    <p id={`remover-${narrativa.id}`} className="text-sm text-ink">
+                        <strong className="font-medium">
+                            Remover “{narrativa.titulo}” de vez?
+                        </strong>{' '}
+                        {narrativa.audio_path
+                            ? 'O texto e o áudio serão apagados'
+                            : 'O texto será apagado'}{' '}
+                        e não dá para desfazer. Para só tirar do acervo, use “
+                        {publicada ? 'Tirar do acervo' : 'Rejeitar'}”.
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-3">
+                        <Button
+                            size="sm"
+                            variant="risco"
+                            isLoading={ocupado}
+                            onClick={() => onRemover(narrativa)}
+                        >
+                            Remover de vez
+                        </Button>
+                        <Button size="sm" variant="quiet" onClick={() => fechar(setRemovendo, `${base}-remover`)}>
+                            Cancelar
+                        </Button>
+                    </div>
+                </div>
+            ) : rejeitando ? (
+                <div id={`${base}-nota`} className="mt-6 max-w-xl">
                     <Field
-                        label="O que o autor precisa ajustar"
+                        label={publicada ? 'Motivo (o autor vê)' : 'O que o autor precisa ajustar'}
                         hint="Opcional, mas é o que a pessoa vai ler no painel dela."
                     >
                         {({ id, describedBy }) => (
@@ -114,12 +166,12 @@ function ItemDaFila({ narrativa, onModerar, ocupado }) {
                                 onModerar(narrativa.id, 'rejeitada', nota.trim() || null)
                             }
                         >
-                            Confirmar rejeição
+                            {publicada ? 'Confirmar: tirar do acervo' : 'Confirmar rejeição'}
                         </Button>
                         <Button
                             size="sm"
                             variant="quiet"
-                            onClick={() => setRejeitando(false)}
+                            onClick={() => fechar(setRejeitando, `${base}-rejeitar`)}
                         >
                             Cancelar
                         </Button>
@@ -140,11 +192,20 @@ function ItemDaFila({ narrativa, onModerar, ocupado }) {
                         <Button
                             size="sm"
                             variant="outline"
-                            onClick={() => setRejeitando(true)}
+                            id={`${base}-rejeitar`}
+                            onClick={() => abrir(setRejeitando, `${base}-nota`)}
                         >
-                            Rejeitar
+                            {publicada ? 'Tirar do acervo' : 'Rejeitar'}
                         </Button>
                     )}
+                    <Button
+                        id={`${base}-remover`}
+                        size="sm"
+                        variant="quiet"
+                        onClick={() => abrir(setRemovendo, `${base}-confirmar`)}
+                    >
+                        Remover…
+                    </Button>
                     {narrativa.status === 'publicada' && (
                         <Link
                             to={`/narrativa/${narrativa.id}`}
@@ -159,13 +220,25 @@ function ItemDaFila({ narrativa, onModerar, ocupado }) {
     );
 }
 
-function Moderacao() {
-    useTituloDaPagina('Moderação');
+function AdminNarrativas() {
+    useTituloDaPagina('Narrativas · Administração');
     const [fila, setFila] = useState('em_revisao');
     const [narrativas, setNarrativas] = useState([]);
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState(null);
     const [ocupado, setOcupado] = useState(null);
+    const [contagem, setContagem] = useState(null);
+    const [aviso, setAviso] = useState('');
+
+    useEffect(() => {
+        let ativo = true;
+        contarPorStatus()
+            .then((c) => ativo && setContagem(c))
+            .catch(() => {});
+        return () => {
+            ativo = false;
+        };
+    }, [narrativas]);
 
     useEffect(() => {
         let ativo = true;
@@ -184,8 +257,29 @@ function Moderacao() {
         try {
             await moderarNarrativa(id, status, nota);
             // Sai da lista atual: a narrativa passou a pertencer a outra fila.
-            // Sem toast — a linha desaparecer já é a confirmação.
+            // A linha some; o aviso é para quem usa leitor de tela.
             setNarrativas((lista) => lista.filter((n) => n.id !== id));
+            setAviso(
+                status === 'publicada'
+                    ? 'Narrativa publicada no acervo.'
+                    : 'Narrativa movida para “Rejeitadas ou fora do ar”.'
+            );
+        } catch (e) {
+            setErro(e);
+        } finally {
+            setOcupado(null);
+        }
+    };
+
+    const remover = async (narrativa) => {
+        setOcupado(narrativa.id);
+        setErro(null);
+        try {
+            await removerNarrativa(narrativa);
+            setNarrativas((lista) => lista.filter((n) => n.id !== narrativa.id));
+            setAviso(`“${narrativa.titulo}” foi removida.`);
+            // O item sumiu com o foco dentro; o foco vai para a lista.
+            setTimeout(() => document.getElementById('lista-de-narrativas')?.focus(), 0);
         } catch (e) {
             setErro(e);
         } finally {
@@ -195,19 +289,27 @@ function Moderacao() {
 
     return (
         <div className="mx-auto w-full max-w-4xl px-gutter py-section">
-            <header className="border-b border-ink pb-6">
-                <p className="label-caps text-muted">Uso restrito</p>
-                <h1 className="mt-2 font-display text-display-s font-semibold text-ink">
-                    Moderação
-                </h1>
-                <p className="measure mt-3 text-md text-ink-2">
-                    A fila vem das mais antigas para as mais novas — quem esperou mais
-                    aparece primeiro.
-                </p>
-            </header>
+            <CabecalhoAdmin
+                titulo="Narrativas"
+                trilha={[{ to: '/admin', rotulo: 'Administração' }]}
+                descricao="A fila vem das mais antigas para as mais novas — quem esperou mais aparece primeiro."
+            />
+
+            {contagem && (
+                <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
+                    {FILAS.map((f) => (
+                        <div key={f.valor}>
+                            <dt className="label-caps text-muted">{f.label}</dt>
+                            <dd className="mt-1 font-mono text-2xl text-ink" data-numeric="">
+                                {contagem[f.valor]}
+                            </dd>
+                        </div>
+                    ))}
+                </dl>
+            )}
 
             <div className="mt-8 max-w-xs">
-                <Field label="Fila">
+                <Field label="Mostrar">
                     {({ id }) => (
                         <Select
                             id={id}
@@ -227,6 +329,10 @@ function Moderacao() {
                 </Field>
             </div>
 
+            <p role="status" className="sr-only">
+                {aviso}
+            </p>
+
             {erro && (
                 <div className="mt-6">
                     <ErrorState error={erro} />
@@ -245,12 +351,18 @@ function Moderacao() {
                     }
                 />
             ) : (
-                <ul className="mt-4">
+                <ul
+                    id="lista-de-narrativas"
+                    tabIndex={-1}
+                    aria-label="Narrativas"
+                    className="mt-4 focus-visible:outline-none"
+                >
                     {narrativas.map((n) => (
                         <ItemDaFila
                             key={n.id}
                             narrativa={n}
                             onModerar={moderar}
+                            onRemover={remover}
                             ocupado={ocupado === n.id}
                         />
                     ))}
@@ -260,4 +372,4 @@ function Moderacao() {
     );
 }
 
-export default Moderacao;
+export default AdminNarrativas;

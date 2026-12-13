@@ -26,19 +26,34 @@ src/
   contexts/
     auth.js         # AuthContext + useAuth (separado para não quebrar o Fast Refresh)
     AuthContext.jsx # AuthProvider
+    conteudo.js     # ConteudoContext + useConteudo (mesmo motivo)
+    ConteudoContext.jsx # ConteudoProvider: lê a tabela `conteudo` e monta tudo
   components/
     ui/             # Button, Input, Textarea, Select, Badge, Spinner, Field
     ui/control.js   # classe base dos campos (fora do Field.jsx: Fast Refresh)
     AudioPlayer     # player com forma de onda real, extraída do buffer
     AudioRecorder   # MediaRecorder + upload de arquivo
     NarrativaForm   # formulário compartilhado entre criar e editar
+    Blocos          # desenha os blocos de uma aba criada no painel
+    admin/          # Editor genérico (formulário a partir do esquema) + cabeçalho
     EmptyState / ErrorState / ProtectedRoute
   layouts/          # MainLayout: masthead + Outlet + colofão
   pages/            # uma página por rota
+    admin/          # painel: Início, Narrativas, Usuários, Conteúdo, Editor, Arquivos
+    Pagina.jsx      # aba criada no painel, em /:slug
   lib/
     supabase.js     # client (falha explícita se faltar env)
-    sections.js     # fonte única das seções do acervo
-    dua.js          # aba "Narrativas e DUA": percursos, biblioteca, congresso
+    conteudo.js     # junta conteúdo padrão + banco; consultas (eixoPorId…)
+    conteudoApi.js  # ler/salvar/restaurar a tabela `conteudo`
+    esquemas.js     # o que o painel edita, coleção por coleção, e a validação
+    textos.js       # padrão: textos gerais (masthead, Home, rodapé)
+    eixos.js        # padrão: eixos (ícone e cor por nome)
+    cards.js        # padrão: os 13 cards
+    sections.js     # padrão: seções do acervo (o conjunto é fixo no banco)
+    dua.js          # padrão: aba "Narrativas e DUA"
+    icones.js       # nomes de ícone → componente lucide (o que o painel oferece)
+    perfis.js       # perfil + administração de usuários (RPCs)
+    arquivos.js     # bucket público 'arquivos'
     titulo.js       # useTituloDaPagina — <title> por rota
     tema.js         # useTema — tema claro/escuro (ver index.html)
     narrativas.js   # todas as queries de narrativa
@@ -84,8 +99,9 @@ Duas regras que valem a pena repetir:
 
 ## As duas metades do conteúdo
 
-1. **Ambiente de formação** (curado) — 4 eixos + 1 transversal, 13 cards, em
-   `src/lib/eixos.js` e `src/lib/cards.js`. Vem do material técnico *Entre
+1. **Ambiente de formação** (curado) — 4 eixos + 1 transversal, 13 cards. O
+   padrão está em `src/lib/eixos.js` e `src/lib/cards.js`, e o painel pode
+   substituí-lo (ver "Conteúdo editável" abaixo). Vem do material técnico *Entre
    vozes, práticas e pertencimentos*, sobre os Capítulos 4 e 5 da dissertação de
    Melânia Cristina Biasus (UERGS, 2026).
 2. **Acervo participativo** — narrativas enviadas pelo público, com áudio,
@@ -99,30 +115,47 @@ pertence.
 Identidade de eixo é **nome + ícone + cor, sempre juntos** — use
 `<MarcaDoEixo>`, não pinte um eixo à mão.
 
-## Ao adicionar um eixo ou um card
+## Conteúdo editável (painel)
 
-- **Eixo:** entrada em `src/lib/eixos.js` + par de tokens `--color-eixo-N` /
-  `--color-eixo-N-soft` no `@theme` + entrada em `CLASSES`. As classes vão
-  escritas por extenso: o Tailwind não enxerga `text-${token}`.
-- **Card:** entrada em `src/lib/cards.js` com os campos do §5 do material.
-  `ativo: false` despublica sem excluir.
+Eixos, cards, aba DUA, seções, textos gerais e abas novas são **editáveis pelo
+painel** (`/admin/conteudo`). Cada coleção é uma linha da tabela `conteudo`
+(chave → JSON). Sem linha — ou com o banco fora do ar — vale o padrão do código.
 
-`src/App.jsx` gera as rotas a partir das duas listas, e a Home renderiza os
-índices delas. Links órfãos já foram um bug recorrente aqui; o `NotFound` existe
-para pegá-los.
+- **Nenhuma página importa `eixos.js`, `cards.js`, `dua.js` direto para
+  desenhar.** Use `useConteudo()`: ele devolve o conteúdo já montado (padrão +
+  banco) e as consultas (`eixoPorId`, `cardsDoEixo`, `percursoPorSlug`…).
+  Importar o padrão faria a página ignorar o que foi editado.
+- Os dados são JSON puro: ícone por nome (`src/lib/icones.js`), cor de eixo por
+  token (`eixo-1`…`eixo-tr`). Componentes e classes são derivados em
+  `src/lib/conteudo.js`.
+- **Campo novo no painel:** acrescente em `src/lib/esquemas.js` (o formulário e a
+  validação saem dali) e trate a ausência dele em quem desenha — conteúdo salvo
+  antes não tem o campo.
+- **Cor nova de eixo:** par de tokens `--color-eixo-N` / `-soft` no `@theme` +
+  entrada em `CLASSES` (`eixos.js`), escrita por extenso (o Tailwind não enxerga
+  `text-${token}`) + opção em `CORES_DE_EIXO`.
+- `ativo: false` (eixo, card) e `publicada: false` (aba) tiram do site sem
+  apagar. Eixo despublicado leva junto os cards e o percurso dele.
+- Abas criadas ficam em `/<slug>`. A rota `/:slug` vem por último em
+  `App.jsx`; `SLUGS_RESERVADOS` (`conteudo.js`) impede aba com endereço de rota
+  existente — ao criar uma rota de primeiro nível, acrescente-a lá.
+- O histórico (`conteudo_versoes`) é preenchido por gatilho no banco; o cliente
+  não grava versão.
 
 ## Aba "Narrativas e DUA" (`/dua`)
 
 Formação docente que põe excertos da pesquisa em diálogo com o Desenho
-Universal para a Aprendizagem. Conteúdo todo em `src/lib/dua.js`; página em
+Universal para a Aprendizagem. Conteúdo padrão em `src/lib/dua.js` (`duaPadrao`),
+editável no painel (chave `dua`); página em
 `src/pages/Dua.jsx` (quatro seções com âncoras: `#apresentacao`, `#percursos`,
 `#fundamentos`, `#congresso`) e cada percurso em `/dua/percursos/:slug`
 (`src/pages/PercursoDua.jsx`).
 
 - **Portão editorial.** Percurso com `validado: false` mostra o excerto só em
   `npm run dev`, com a etiqueta "Em conferência editorial". No build de
-  produção o excerto e os créditos somem e entra um aviso. Mude para
-  `validado: true` só depois da aprovação da coordenação.
+  produção o excerto e os créditos somem e entra um aviso. A coordenação marca
+  “Excerto aprovado pela coordenação” no painel depois da aprovação — não mude
+  `validado` no código por conta própria.
 - **Link contextual nos eixos.** `origem.cardId` liga o percurso ao card que tem
   o **mesmo** excerto (mesmo código de anonimização). O link "Explorar esta
   narrativa em diálogo com o DUA" aparece só sob esse excerto. Sem
@@ -156,17 +189,33 @@ Meta: WCAG 2.2 AA. Detalhes, testes e pendências em
 
 ## Ao adicionar uma seção do acervo
 
-Acrescente a entrada em `src/lib/sections.js`. As seções continuam roteadas, mas
-saíram do menu principal quando os eixos passaram a ser o conteúdo central.
+Acrescente a entrada em `src/lib/sections.js` **e** o slug no `CHECK` de
+`narrativas.secao` em `supabase/schema.sql` — por isso o painel não cria seção,
+só renomeia. As seções continuam roteadas, mas saíram do menu principal quando
+os eixos passaram a ser o conteúdo central.
 
-## Papéis e moderação
+## Papéis e painel
 
-`perfis.papel` é `participante` ou `moderador`. No cliente, `useAuth()` expõe
-`ehModerador`; no banco, a função `public.eh_moderador()` (SECURITY DEFINER) é
-usada pelas policies. Rotas restritas usam `<ProtectedRoute moderador>`, que
-renderiza o 404 para quem não tem o papel — não uma mensagem de acesso negado.
+`perfis.papel` é `participante`, `moderador` (narrativas) ou `administrador`
+(tudo). `perfis.ativo = false` bloqueia: a pessoa lê o site, mas não envia nada
+e perde os poderes. No cliente, `useAuth()` expõe `ehModerador` (moderador ou
+administrador), `ehAdmin` e `bloqueado`; no banco, `eh_moderador()`,
+`eh_admin()` e `esta_ativo()` (SECURITY DEFINER) sustentam as policies.
 
-Promover alguém: `update perfis set papel = 'moderador' where id = '<uuid>';`
+Rotas do painel usam `<ProtectedRoute papel="moderador">` ou
+`papel="administrador"`, que renderizam o 404 para quem não tem o papel — não
+uma mensagem de acesso negado.
+
+- Papel, bloqueio e exclusão de conta só por RPC (`admin_definir_papel`,
+  `admin_definir_ativo`, `admin_excluir_usuario`). Um gatilho barra a mudança de
+  `papel`/`ativo`/`email` por quem não é administrador — antes, qualquer pessoa
+  podia se promover pela API.
+- Ninguém muda o próprio papel nem bloqueia ou exclui a própria conta.
+- Ação reversível (papel, bloqueio, item removido no editor antes de salvar)
+  não pede confirmação; ação irreversível (remover narrativa, excluir conta,
+  apagar arquivo) pede, na própria linha, e o foco vai para a confirmação.
+
+Primeiro administrador: `update perfis set papel = 'administrador' where email = '…';`
 
 ## Função serverless
 
@@ -200,7 +249,8 @@ npm run lint     # ESLint (deve passar limpo antes de commitar)
 
 ## Acesso a dados
 
-Toda query passa por `src/lib/narrativas.js` — as páginas não chamam o
-`supabase` diretamente. **Sempre filtre por `autor_id` ao buscar as narrativas
+Toda query passa por `src/lib/` (`narrativas.js`, `perfis.js`,
+`conteudoApi.js`, `arquivos.js`) — as páginas não chamam o `supabase`
+diretamente. **Sempre filtre por `autor_id` ao buscar as narrativas
 do usuário**: a RLS também concede leitura das publicadas de terceiros, então
 sem o filtro o painel mostra o acervo inteiro.

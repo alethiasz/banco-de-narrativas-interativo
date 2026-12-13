@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { secoesDoAcervo } from '../lib/sections';
+import { useConteudo } from '../contexts/conteudo';
 import { useAuth } from '../contexts/auth';
 import {
     criarNarrativa,
@@ -22,8 +22,9 @@ import { ErrorState } from './ErrorState';
  * não deixa arquivo órfão no bucket.
  */
 export const NarrativaForm = ({ narrativa }) => {
+    const { secoesDoAcervo } = useConteudo();
     const navigate = useNavigate();
-    const { user } = useAuth();
+    const { user, bloqueado } = useAuth();
     const editando = Boolean(narrativa);
 
     const [form, setForm] = useState({
@@ -101,6 +102,23 @@ export const NarrativaForm = ({ narrativa }) => {
             setEnviando(null);
         }
     };
+
+    // Conta bloqueada pela administração: o banco recusaria o envio (RLS),
+    // então a tela diz o motivo antes, em vez de um erro de permissão.
+    if (bloqueado) {
+        return (
+            <p
+                className="measure border border-rule bg-paper-2 px-4 py-3 text-sm text-ink"
+                role="note"
+            >
+                <span className="label-caps block text-flag">Conta bloqueada</span>
+                <span className="mt-1 block">
+                    Sua conta está bloqueada e não pode enviar nem editar narrativas. Se
+                    acha que é um engano, fale com a equipe do Banco de Narrativas.
+                </span>
+            </p>
+        );
+    }
 
     return (
         <form onSubmit={(e) => e.preventDefault()}>

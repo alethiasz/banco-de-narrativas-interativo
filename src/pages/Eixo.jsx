@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { eixoPorId } from '../lib/eixos';
-import { cardsDoEixo, relacionadosAoEixo } from '../lib/cards';
+import { Link, useLocation, useParams } from 'react-router-dom';
+import { useConteudo } from '../contexts/conteudo';
 import { CardExpansivel } from '../components/CardExpansivel';
 import { MarcaDoEixo } from '../components/MarcaDoEixo';
 import NotFound from './NotFound';
@@ -10,11 +9,14 @@ import { useTituloDaPagina } from '../lib/titulo';
 /**
  * Um eixo e seus cards · macroestrutura Index-First.
  *
- * `eixoId` vem das rotas geradas em src/App.jsx a partir de src/lib/eixos.js.
+ * `eixoId` vem da URL (/eixos/:eixoId); eixo desconhecido ou despublicado no
+ * painel cai no 404.
  * O hash da URL abre um card específico — é o que faz o "slug: URL amigável"
  * do §5 valer para compartilhar um card numa formação.
  */
-function Eixo({ eixoId }) {
+function Eixo() {
+    const { eixoId } = useParams();
+    const { eixoPorId, cardsDoEixo, relacionadosAoEixo } = useConteudo();
     const eixo = eixoPorId(eixoId);
     useTituloDaPagina(eixo && `${eixo.rotulo} · ${eixo.titulo}`);
     const { hash } = useLocation();

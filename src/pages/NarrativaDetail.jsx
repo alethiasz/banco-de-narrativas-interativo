@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { buscarNarrativa, urlDoAudio, STATUS } from '../lib/narrativas';
-import { secaoPorSlug } from '../lib/sections';
+import { useConteudo } from '../contexts/conteudo';
 import { Badge } from '../components/ui/Badge';
 import { PageSpinner } from '../components/ui/Spinner';
 import { EmptyState } from '../components/EmptyState';
@@ -24,6 +24,7 @@ function Conteudo({ id }) {
     const [audioUrl, setAudioUrl] = useState(null);
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState(null);
+    const { secaoPorSlug } = useConteudo();
     useTituloDaPagina(narrativa?.titulo ?? 'Narrativa');
 
     useEffect(() => {

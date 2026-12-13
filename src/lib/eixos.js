@@ -1,11 +1,3 @@
-import {
-    Accessibility,
-    GraduationCap,
-    Presentation,
-    Shapes,
-    Target,
-} from 'lucide-react';
-
 /**
  * Os quatro eixos do Produto Educacional, mais o tema transversal.
  *
@@ -20,6 +12,10 @@ import {
  * As cores foram recalibradas em OKLCH contra o papel do sistema: todas ficam
  * em L≈45%, o que dá ~6:1 sobre `--color-paper`. Os tokens vivem no @theme de
  * src/index.css como `eixo-1`…`eixo-4` e `eixo-tr`.
+ *
+ * Isto é o conteúdo PADRÃO: o painel (/admin/conteudo) pode substituir a lista
+ * inteira, salva no banco. Os dados ficam puros — ícone e cor por nome — para
+ * caber em JSON. Quem desenha usa `useConteudo()`, nunca este arquivo direto.
  */
 /**
  * As classes vão escritas por extenso, nunca montadas com template string:
@@ -59,7 +55,7 @@ const CLASSES = {
     },
 };
 
-export const eixos = [
+export const eixosPadrao = [
     {
         id: 'eixo-1',
         numero: '1',
@@ -68,8 +64,9 @@ export const eixos = [
         curto: 'Direito, acolhimento e pertencimento',
         descricao:
             'O que faz uma instituição ser reconhecida como inclusiva — a materialidade do espaço, as políticas que a sustentam, as redes que acompanham percursos e as relações construídas entre estudantes.',
-        icon: Accessibility,
-        token: 'eixo-1',
+        icone: 'Accessibility',
+        cor: 'eixo-1',
+        ativo: true,
     },
     {
         id: 'eixo-2',
@@ -79,8 +76,9 @@ export const eixos = [
         curto: 'Quem é o estudante ideal?',
         descricao:
             'As referências de desempenho, dedicação e excelência que circulam sem estar escritas, e o modo como passam a funcionar como parâmetro de comparação e reconhecimento.',
-        icon: Target,
-        token: 'eixo-2',
+        icone: 'Target',
+        cor: 'eixo-2',
+        ativo: true,
     },
     {
         id: 'eixo-3',
@@ -90,8 +88,9 @@ export const eixos = [
         curto: 'Entre a diferença e a norma',
         descricao:
             'Diagnóstico, visibilidade e estigma — e como a categoria “estudante com NEE” se torna enunciável numa rede de discursos e práticas institucionais.',
-        icon: Shapes,
-        token: 'eixo-3',
+        icone: 'Shapes',
+        cor: 'eixo-3',
+        ativo: true,
     },
     {
         id: 'eixo-4',
@@ -101,8 +100,9 @@ export const eixos = [
         curto: 'O que conta como sucesso escolar?',
         descricao:
             'Adaptação curricular, certificação e mundo do trabalho: quem define o mínimo de uma formação e quais trajetórias são reconhecidas como legítimas.',
-        icon: GraduationCap,
-        token: 'eixo-4',
+        icone: 'GraduationCap',
+        cor: 'eixo-4',
+        ativo: true,
     },
     {
         id: 'transversal',
@@ -112,21 +112,21 @@ export const eixos = [
         curto: 'Docência S/A',
         descricao:
             'Tema transversal, articulado especialmente aos eixos 2 e 4: a ampliação das responsabilidades atribuídas à docência e as condições concretas de trabalho que a sustentam.',
-        icon: Presentation,
-        token: 'eixo-tr',
+        icone: 'Presentation',
+        cor: 'eixo-tr',
+        ativo: true,
     },
 ];
 
-// As classes entram depois da definição para os objetos acima ficarem legíveis.
-eixos.forEach((e) => {
-    e.classes = CLASSES[e.token];
-    e.path = `/eixos/${e.id}`;
-});
+/** Cores disponíveis para um eixo, na ordem do seletor do painel. */
+export const CORES_DE_EIXO = [
+    { valor: 'eixo-1', rotulo: 'Verde' },
+    { valor: 'eixo-2', rotulo: 'Âmbar' },
+    { valor: 'eixo-3', rotulo: 'Violeta' },
+    { valor: 'eixo-4', rotulo: 'Vermelho' },
+    { valor: 'eixo-tr', rotulo: 'Azul-acinzentado' },
+];
 
-export function eixoPorId(id) {
-    return eixos.find((e) => e.id === id);
+export function classesDaCor(cor) {
+    return CLASSES[cor] ?? CLASSES['eixo-tr'];
 }
-
-/** Princípio editorial do material (§1) — usado na Home e no fechamento. */
-export const PRINCIPIO_EDITORIAL =
-    'Este ambiente não oferece respostas corretas nem prescrições. Os excertos funcionam como disparadores de reflexão, acompanhados por uma contextualização analítica breve e questões abertas.';

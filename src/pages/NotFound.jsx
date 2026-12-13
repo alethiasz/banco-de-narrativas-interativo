@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { eixos } from '../lib/eixos';
+import { useConteudo } from '../contexts/conteudo';
 import { useTituloDaPagina } from '../lib/titulo';
 
 /**
@@ -8,6 +8,7 @@ import { useTituloDaPagina } from '../lib/titulo';
  * mostra a quem não é moderador — por isso nada aqui revela que a rota existe.
  */
 function NotFound() {
+    const { eixos } = useConteudo();
     useTituloDaPagina('Página não encontrada');
     return (
         <div className="mx-auto w-full max-w-3xl px-gutter py-section">

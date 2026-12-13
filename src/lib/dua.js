@@ -29,8 +29,6 @@
 /** Excertos em validação aparecem só em desenvolvimento. */
 export const MOSTRAR_PENDENTES = import.meta.env.DEV;
 
-export const TITULO_ABA = 'Narrativas e DUA';
-export const TITULO_PAGINA = 'Narrativas em diálogo com o DUA';
 export const PATH_DUA = '/dua';
 
 /** As quatro seções da página, na ordem do §2. O `id` é a âncora. */
@@ -41,11 +39,11 @@ export const SECOES_DUA = [
     { id: 'congresso', titulo: 'Congresso DUA.BR' },
 ];
 
-export const PRINCIPIO_ORIENTADOR =
+const PRINCIPIO_ORIENTADOR =
     'Não se trata de ensinar a aplicar o DUA às narrativas, mas de permitir que as narrativas interroguem nossas práticas e ampliem os sentidos que atribuímos à inclusão.';
 
 /** §3 — texto de abertura, pronto para publicação. */
-export const APRESENTACAO = {
+const APRESENTACAO = {
     titulo: 'Entre experiências, diferenças e possibilidades de ensinar e aprender',
     pergunta:
         'O que acontece quando as experiências narradas por estudantes e docentes encontram os princípios do Desenho Universal para a Aprendizagem?',
@@ -72,7 +70,7 @@ const FONTE_EXCERTO = 'Biasus (2026), grupos focais';
  * excerto ainda não está no Banco, `origem` fica `null` e nenhum card é
  * ligado: o §2 pede o link "só para excertos efetivamente relacionados".
  */
-export const percursos = [
+const PERCURSOS = [
     {
         numero: 1,
         slug: 'inclusao-acolhimento-pertencimento',
@@ -251,30 +249,6 @@ export const percursos = [
     },
 ];
 
-percursos.forEach((p) => {
-    p.path = `${PATH_DUA}/percursos/${p.slug}`;
-    p.excerto.fonte = `${p.excerto.papel} ${p.excerto.codigo} · ${p.excerto.quadro}, ${p.excerto.pagina} — ${FONTE_EXCERTO}`;
-});
-
-export function percursoPorSlug(slug) {
-    return percursos.find((p) => p.slug === slug);
-}
-
-/**
- * O percurso ligado a um excerto específico de um card do Banco. Casa por card
- * E por código de anonimização: o link só aparece embaixo do excerto que é o
- * mesmo do percurso, não em qualquer fala do card.
- */
-export function percursoDoExcerto(cardId, codigo) {
-    return percursos.find(
-        (p) => p.origem?.cardId === cardId && p.excerto.codigo === codigo
-    );
-}
-
-export function excertoVisivel(percurso) {
-    return percurso.validado || MOSTRAR_PENDENTES;
-}
-
 // ---------------------------------------------------------------------------
 // §5 — Biblioteca acadêmica e formativa
 // ---------------------------------------------------------------------------
@@ -286,7 +260,7 @@ export const CATEGORIAS_BIBLIOTECA = [
 ];
 
 export function rotuloDaCategoria(id) {
-    return CATEGORIAS_BIBLIOTECA.find((c) => c.id === id)?.rotulo;
+    return CATEGORIAS_BIBLIOTECA.find((c) => c.id === id)?.rotulo ?? id;
 }
 
 /**
@@ -294,7 +268,7 @@ export function rotuloDaCategoria(id) {
  * testado. Não invente URL: sem link, o item mostra só a referência.
  * `idioma` marca o idioma do destino quando não é português.
  */
-export const biblioteca = [
+const BIBLIOTECA = [
     {
         id: 'cast-diretrizes',
         categoria: 'dua',
@@ -366,7 +340,7 @@ export const biblioteca = [
  * especificação: enquanto `linkTextoIntegral` for `null`, a interface mostra
  * "Em breve" em vez de um link.
  */
-export const DISSERTACAO = {
+const DISSERTACAO = {
     referencia:
         'BIASUS, Melânia Cristina. Percursos acadêmicos de estudantes com Necessidades Educacionais Específicas (NEE) nos cursos técnicos integrados ao ensino médio: um estudo no IFRS Campus Rolante. Dissertação (Mestrado em Educação) — Universidade Estadual do Rio Grande do Sul, 2026.',
     linkTextoIntegral: null,
@@ -376,7 +350,7 @@ export const DISSERTACAO = {
 // §6 — Congresso DUA.BR
 // ---------------------------------------------------------------------------
 
-export const CONGRESSO = {
+const CONGRESSO = {
     titulo: 'Congresso DUA.BR — pesquisa em circulação',
     paragrafos: [
         'A participação no Congresso DUA.BR 2026, em Curitiba, constitui uma oportunidade de compartilhar o Banco de Narrativas com pesquisadores, educadores e profissionais interessados no Desenho Universal para a Aprendizagem.',
@@ -412,4 +386,27 @@ export const CONGRESSO = {
             rotuloLink: null,
         },
     ],
+};
+
+/**
+ * A aba inteira como um objeto só — é isto que o painel edita e salva no banco
+ * (chave 'dua'). Derivados (caminho do percurso, linha de fonte) são montados
+ * em src/lib/conteudo.js.
+ */
+export const duaPadrao = {
+    ativo: true,
+    rotuloMenu: 'Narrativas e DUA',
+    titulo: 'Narrativas em diálogo com o DUA',
+    rotuloSuperior: 'Formação docente',
+    principio: PRINCIPIO_ORIENTADOR,
+    apresentacao: APRESENTACAO,
+    introPercursos:
+        'Cinco percursos, um para cada eixo do ambiente. Cada um parte de um excerto da pesquisa e segue por uma leitura problematizadora, um diálogo com o DUA, perguntas abertas e uma atividade de formação.',
+    introFundamentos:
+        'As aproximações com o Desenho Universal para a Aprendizagem são diálogos interpretativos, posteriores à pesquisa — não o seu fundamento original. As referências abaixo reúnem as diretrizes do DUA e os estudos críticos que sustentam as leituras dos percursos.',
+    fonteExcertos: FONTE_EXCERTO,
+    percursos: PERCURSOS,
+    biblioteca: BIBLIOTECA,
+    dissertacao: DISSERTACAO,
+    congresso: CONGRESSO,
 };

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { listarMinhas, apagarNarrativa, STATUS } from '../lib/narrativas';
 import { useAuth } from '../contexts/auth';
-import { secaoPorSlug } from '../lib/sections';
+import { useConteudo } from '../contexts/conteudo';
 import { Badge } from '../components/ui/Badge';
 import { PageSpinner } from '../components/ui/Spinner';
 import { EmptyState } from '../components/EmptyState';
@@ -20,6 +20,7 @@ const acaoLink =
     'no-wrap-label text-xs text-ink-2 underline-offset-4 hover:text-ink hover:underline disabled:opacity-55';
 
 function MinhasNarrativas() {
+    const { secaoPorSlug } = useConteudo();
     useTituloDaPagina('Minhas narrativas');
     const location = useLocation();
     const { user } = useAuth();

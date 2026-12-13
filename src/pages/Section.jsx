@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { secaoPorSlug } from '../lib/sections';
+import { useConteudo } from '../contexts/conteudo';
 import { listarPublicadas } from '../lib/narrativas';
 import { PageSpinner } from '../components/ui/Spinner';
 import { EmptyState } from '../components/EmptyState';
@@ -25,6 +25,7 @@ const resumir = (texto, limite = 240) => {
  * `slug` vem das rotas geradas em src/App.jsx a partir de src/lib/sections.js.
  */
 function Section({ slug }) {
+    const { secaoPorSlug } = useConteudo();
     const secao = secaoPorSlug(slug);
     useTituloDaPagina(secao?.title);
 
