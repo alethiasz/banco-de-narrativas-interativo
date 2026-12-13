@@ -12,6 +12,7 @@ import { useConteudo } from '../../contexts/conteudo';
 import { CabecalhoAdmin } from '../../components/admin/CabecalhoAdmin';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
+import { EtiquetaDeGatilho, ResumoDoAviso } from '../../components/AvisoDeGatilho';
 import { Select } from '../../components/ui/Select';
 import { Textarea } from '../../components/ui/Textarea';
 import { Field } from '../../components/ui/Field';
@@ -74,6 +75,7 @@ function ItemDaFila({ narrativa, onModerar, onRemover, ocupado }) {
                 <Badge tone={STATUS[narrativa.status].tone}>
                     {STATUS[narrativa.status].label}
                 </Badge>
+                {narrativa.aviso_gatilho && <EtiquetaDeGatilho />}
                 <p className="font-mono text-xs uppercase tracking-[0.14em] text-muted">
                     {secao?.title}
                     {narrativa.anonima && ' · anônima'}
@@ -93,6 +95,15 @@ function ItemDaFila({ narrativa, onModerar, onRemover, ocupado }) {
                     {formatarData(narrativa.atualizado_em)}
                 </time>
             </p>
+
+            {/* Quem modera lê tudo, mas vê o aviso antes — e confere se o
+                motivo escrito é adequado para ir a público. */}
+            {narrativa.aviso_gatilho && (
+                <ResumoDoAviso
+                    motivo={narrativa.motivo_gatilho}
+                    className="measure mt-4 border-l-2 border-hold pl-4 text-sm text-ink"
+                />
+            )}
 
             {narrativa.conteudo && (
                 <p className="measure mt-5 whitespace-pre-line text-md leading-relaxed text-ink">

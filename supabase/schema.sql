@@ -290,6 +290,15 @@ create table if not exists public.narrativas (
 alter table public.narrativas add column if not exists autor_nome text;
 alter table public.narrativas add column if not exists nota_moderacao text;
 
+-- v3: aviso de gatilho. Quem envia marca que o relato toca num tema difícil e,
+-- se quiser, diz qual. Com o aviso, o site mostra o tema antes do relato e só
+-- abre o texto e o áudio quando a pessoa escolhe ler.
+alter table public.narrativas add column if not exists aviso_gatilho boolean not null default false;
+alter table public.narrativas add column if not exists motivo_gatilho text;
+alter table public.narrativas drop constraint if exists narrativas_motivo_gatilho_tamanho;
+alter table public.narrativas add constraint narrativas_motivo_gatilho_tamanho
+    check (motivo_gatilho is null or char_length(motivo_gatilho) <= 200);
+
 create index if not exists narrativas_secao_status_idx
     on public.narrativas (secao, status);
 create index if not exists narrativas_autor_idx

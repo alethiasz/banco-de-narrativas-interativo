@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useConteudo } from '../contexts/conteudo';
+import { EtiquetaDeGatilho, ResumoDoAviso } from '../components/AvisoDeGatilho';
 import { listarPublicadas } from '../lib/narrativas';
 import { PageSpinner } from '../components/ui/Spinner';
 import { EmptyState } from '../components/EmptyState';
@@ -111,7 +112,17 @@ function Section({ slug }) {
                                         {n.titulo}
                                     </h2>
 
-                                    {trecho ? (
+                                    {/* Com aviso, a lista não mostra trecho do
+                                        relato — só o aviso. */}
+                                    {n.aviso_gatilho ? (
+                                        <div className="mt-2">
+                                            <EtiquetaDeGatilho />
+                                            <ResumoDoAviso
+                                                motivo={n.motivo_gatilho}
+                                                className="measure mt-2 text-sm text-ink-2"
+                                            />
+                                        </div>
+                                    ) : trecho ? (
                                         <p className="measure mt-2 text-ink-2">{trecho}</p>
                                     ) : (
                                         <p className="mt-2 text-sm text-muted">

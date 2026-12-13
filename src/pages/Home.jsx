@@ -179,6 +179,14 @@ function Home() {
                                                     </span>
                                                 </>
                                             )}
+                                            {n.aviso_gatilho && (
+                                                <>
+                                                    <span aria-hidden="true">·</span>
+                                                    <span className="uppercase tracking-[0.14em] text-hold">
+                                                        Aviso de gatilho
+                                                    </span>
+                                                </>
+                                            )}
                                         </p>
                                     </Link>
                                 </li>

@@ -17,7 +17,7 @@ export const STATUS = {
 export async function listarPublicadas(secao) {
     const { data, error } = await supabase
         .from('narrativas')
-        .select('id, titulo, conteudo, secao, anonima, autor_nome, audio_path, criado_em')
+        .select('id, titulo, conteudo, secao, anonima, autor_nome, audio_path, aviso_gatilho, motivo_gatilho, criado_em')
         .eq('secao', secao)
         .eq('status', 'publicada')
         .order('criado_em', { ascending: false });
@@ -34,7 +34,7 @@ export async function listarPublicadas(secao) {
 export async function listarUltimasPublicadas(limite = 3) {
     const { data, error } = await supabase
         .from('narrativas')
-        .select('id, titulo, conteudo, secao, anonima, autor_nome, audio_path, criado_em')
+        .select('id, titulo, conteudo, secao, anonima, autor_nome, audio_path, aviso_gatilho, motivo_gatilho, criado_em')
         .eq('status', 'publicada')
         .order('criado_em', { ascending: false })
         .limit(limite);
@@ -85,7 +85,7 @@ export async function buscarNarrativa(id) {
 export async function listarMinhas(autorId) {
     const { data, error } = await supabase
         .from('narrativas')
-        .select('id, titulo, secao, status, anonima, nota_moderacao, criado_em, atualizado_em')
+        .select('id, titulo, secao, status, anonima, aviso_gatilho, nota_moderacao, criado_em, atualizado_em')
         .eq('autor_id', autorId)
         .order('atualizado_em', { ascending: false });
 
@@ -97,7 +97,13 @@ export async function listarMinhas(autorId) {
  * Cria uma narrativa.
  * `autor_nome` fica NULL quando anônima — ver comentário em supabase/schema.sql.
  */
-export async function criarNarrativa({ autorId, autorNome, secao, titulo, conteudo, anonima, audioPath, status }) {
+/** Motivo só existe com o aviso ligado; vazio vira NULL. */
+const gatilho = (avisoGatilho, motivoGatilho) => ({
+    aviso_gatilho: Boolean(avisoGatilho),
+    motivo_gatilho: avisoGatilho && motivoGatilho?.trim() ? motivoGatilho.trim() : null,
+});
+
+export async function criarNarrativa({ autorId, autorNome, secao, titulo, conteudo, anonima, audioPath, status, avisoGatilho, motivoGatilho }) {
     const { data, error } = await supabase
         .from('narrativas')
         .insert({
@@ -109,6 +115,7 @@ export async function criarNarrativa({ autorId, autorNome, secao, titulo, conteu
             anonima,
             audio_path: audioPath || null,
             status,
+            ...gatilho(avisoGatilho, motivoGatilho),
         })
         .select()
         .single();
@@ -117,8 +124,14 @@ export async function criarNarrativa({ autorId, autorNome, secao, titulo, conteu
     return data;
 }
 
-export async function atualizarNarrativa(id, { autorNome, secao, titulo, conteudo, anonima, audioPath, status }) {
-    const patch = { secao, titulo, conteudo: conteudo || null, anonima };
+export async function atualizarNarrativa(id, { autorNome, secao, titulo, conteudo, anonima, audioPath, status, avisoGatilho, motivoGatilho }) {
+    const patch = {
+        secao,
+        titulo,
+        conteudo: conteudo || null,
+        anonima,
+        ...gatilho(avisoGatilho, motivoGatilho),
+    };
     if (autorNome !== undefined) patch.autor_nome = anonima ? null : autorNome;
     if (audioPath !== undefined) patch.audio_path = audioPath;
     // O autor mexeu na narrativa: a nota da rejeição anterior perdeu a validade.

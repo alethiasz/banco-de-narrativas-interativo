@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { buscarNarrativa, urlDoAudio, STATUS } from '../lib/narrativas';
 import { useConteudo } from '../contexts/conteudo';
+import { RelatoComAviso } from '../components/AvisoDeGatilho';
 import { Badge } from '../components/ui/Badge';
 import { PageSpinner } from '../components/ui/Spinner';
 import { EmptyState } from '../components/EmptyState';
@@ -107,34 +108,41 @@ function Conteudo({ id }) {
                         </time>
                     </p>
 
-                    {audioUrl && <AudioPlayer src={audioUrl} className="mt-8" />}
+                    {/* Com aviso de gatilho, o relato só abre quando a pessoa
+                        escolhe ler. */}
+                    <RelatoComAviso
+                        aviso={narrativa.aviso_gatilho}
+                        motivo={narrativa.motivo_gatilho}
+                    >
+                        {audioUrl && <AudioPlayer src={audioUrl} className="mt-8" />}
 
-                    {narrativa.conteudo && (
-                        <div className="measure mt-10">
-                            {narrativa.conteudo.split(/\n{2,}/).map((paragrafo, i) => (
-                                <p
-                                    key={i}
-                                    className={cn(
-                                        'mb-6 whitespace-pre-line text-md leading-relaxed text-ink',
-                                        // Capitular só na abertura, e só quando há
-                                        // texto suficiente para ela não ficar órfã.
-                                        i === 0 &&
-                                            paragrafo.trim().length > 120 &&
-                                            'dropcap'
-                                    )}
-                                >
-                                    {paragrafo}
-                                </p>
-                            ))}
-                        </div>
-                    )}
+                        {narrativa.conteudo && (
+                            <div className="measure mt-10">
+                                {narrativa.conteudo.split(/\n{2,}/).map((paragrafo, i) => (
+                                    <p
+                                        key={i}
+                                        className={cn(
+                                            'mb-6 whitespace-pre-line text-md leading-relaxed text-ink',
+                                            // Capitular só na abertura, e só quando há
+                                            // texto suficiente para ela não ficar órfã.
+                                            i === 0 &&
+                                                paragrafo.trim().length > 120 &&
+                                                'dropcap'
+                                        )}
+                                    >
+                                        {paragrafo}
+                                    </p>
+                                ))}
+                            </div>
+                        )}
 
-                    {!narrativa.conteudo && audioUrl && (
-                        <p className="mt-8 text-sm text-muted">
-                            Esta narrativa foi enviada em áudio e ainda não tem
-                            transcrição.
-                        </p>
-                    )}
+                        {!narrativa.conteudo && audioUrl && (
+                            <p className="mt-8 text-sm text-muted">
+                                Esta narrativa foi enviada em áudio e ainda não tem
+                                transcrição.
+                            </p>
+                        )}
+                    </RelatoComAviso>
                 </article>
             )}
         </div>

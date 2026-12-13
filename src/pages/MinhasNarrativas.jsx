@@ -4,6 +4,7 @@ import { listarMinhas, apagarNarrativa, STATUS } from '../lib/narrativas';
 import { useAuth } from '../contexts/auth';
 import { useConteudo } from '../contexts/conteudo';
 import { Badge } from '../components/ui/Badge';
+import { EtiquetaDeGatilho } from '../components/AvisoDeGatilho';
 import { PageSpinner } from '../components/ui/Spinner';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
@@ -118,6 +119,7 @@ function MinhasNarrativas() {
                             <li key={n.id} className="border-b border-rule-2 py-6">
                                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2">
                                     <Badge tone={status.tone}>{status.label}</Badge>
+                                    {n.aviso_gatilho && <EtiquetaDeGatilho />}
                                     <p className="font-mono text-xs uppercase tracking-[0.14em] text-muted">
                                         {secao?.title}
                                         {n.anonima && ' · anônima'}
