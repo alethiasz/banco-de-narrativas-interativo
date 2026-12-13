@@ -32,6 +32,23 @@ A aplicação sobe em http://localhost:5173.
 
 Sem essas variáveis a aplicação falha na inicialização com uma mensagem explícita.
 
+### Mantendo o Supabase gratuito ativo
+
+O plano gratuito do Supabase pausa o projeto depois de alguns dias sem
+atividade. Para evitar isso, a Vercel chama
+[`api/manter-ativo.js`](api/manter-ativo.js) todo dia às 9h UTC (`crons` em
+[`vercel.json`](vercel.json)). A função faz uma leitura mínima na tabela
+`narrativas`, o que conta como atividade no banco.
+
+- Usa as mesmas `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` já configuradas
+  na Vercel. Nada novo é necessário.
+- **Opcional:** crie na Vercel a variável `CRON_SECRET` (um texto aleatório
+  qualquer). Com ela, só o cron da Vercel consegue chamar a função.
+- Para conferir: no painel da Vercel, **Settings → Cron Jobs** lista a tarefa,
+  com um botão para rodá-la na hora, e os logs mostram `"ok": true`.
+- Se o projeto já estiver pausado, o cron não o reativa: restaure-o uma vez no
+  painel do Supabase e, a partir daí, a rotina mantém o projeto ativo.
+
 ## Scripts
 
 | Comando | Descrição |
@@ -40,6 +57,10 @@ Sem essas variáveis a aplicação falha na inicialização com uma mensagem exp
 | `npm run build` | Build de produção em `dist/` |
 | `npm run preview` | Serve o build de produção localmente |
 | `npm run lint` | Verifica erros e padrões no código |
+
+`api/` guarda funções serverless da Vercel (Node), fora do bundle do site. A
+regra de `rewrites` do `vercel.json` exclui `/api/` de propósito: sem isso, a
+rota cairia no `index.html`.
 
 ## Estrutura
 

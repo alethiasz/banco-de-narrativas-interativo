@@ -43,6 +43,8 @@ src/
     tema.js         # useTema — tema claro/escuro (ver index.html)
     narrativas.js   # todas as queries de narrativa
     utils.js        # cn()
+api/
+  manter-ativo.js   # cron diário da Vercel: impede o Supabase gratuito de pausar
 supabase/
   schema.sql        # tabelas, RLS e storage
 design.md           # sistema de design travado — leia antes de mexer no visual
@@ -165,6 +167,13 @@ usada pelas policies. Rotas restritas usam `<ProtectedRoute moderador>`, que
 renderiza o 404 para quem não tem o papel — não uma mensagem de acesso negado.
 
 Promover alguém: `update perfis set papel = 'moderador' where id = '<uuid>';`
+
+## Função serverless
+
+`api/manter-ativo.js` roda na Vercel uma vez por dia (`crons` em `vercel.json`)
+para o Supabase gratuito não pausar o projeto. Não é código do app: não importe
+nada de `src/` ali. O ESLint trata `api/**` como Node. Se mexer em `rewrites`,
+mantenha `/api/` fora do redirecionamento para o `index.html`.
 
 ## Dados sensíveis
 
