@@ -4,6 +4,7 @@ import { LogOut } from 'lucide-react';
 import { useAuth } from '../contexts/auth';
 import { eixos } from '../lib/eixos';
 import { PATH_DUA, TITULO_ABA } from '../lib/dua';
+import { BotaoTema } from '../components/BotaoTema';
 import { cn } from '../lib/utils';
 
 const linkFino =
@@ -101,6 +102,9 @@ export const MainLayout = () => {
                 {/* Faixa de serviço — acima do masthead, como numa capa de jornal. */}
                 <div className="border-b border-rule-2">
                     <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-end gap-x-5 gap-y-1 px-gutter py-2">
+                        {/* Primeiro da faixa: aparece igual para quem entrou
+                            e para quem não entrou. */}
+                        <BotaoTema className="mr-auto" />
                         {!user ? (
                             <>
                                 <Link to="/login" className={linkFino}>

@@ -35,6 +35,8 @@
   /* Sobre superfície em tinta (`.band-ink`) os papéis se invertem: o verde de
    * 43% cai para 3.5:1 contra a tinta, então a faixa escura usa a versão clara.
    * Ver design.md § Faixas de superfície. */
+  --color-band: oklch(21% 0.014 95); /* fundo da faixa escura — igual à tinta no tema claro */
+  --color-on-band: oklch(96.5% 0.01 95); /* texto principal na faixa escura */
   --color-dim: oklch(72% 0.012 95); /* 7.1:1 sobre ink — texto secundário */
   --color-accent-bright: oklch(72% 0.14 155); /* 7.0:1 sobre ink */
   --color-rule-ink: oklch(38% 0.014 95); /* fio dentro da faixa escura */
@@ -103,6 +105,71 @@
 }
 
 @layer base {
+  html {
+    color-scheme: light;
+  }
+
+  /* ---------------------------------------------------------------------
+   * Tema escuro — `data-tema="escuro"` no <html>.
+   *
+   * Os utilitários do Tailwind 4 leem `var(--color-*)`, então o tema escuro é
+   * só uma troca de valores: nenhum componente sabe qual tema está ativo. Os
+   * papéis se mantêm — `paper` é sempre o fundo, `ink` sempre o texto.
+   *
+   * O atributo é posto por um script no <head> do index.html, antes do
+   * primeiro pixel, e depois por `useTema` (src/lib/tema.js).
+   *
+   * Contrastes medidos (WCAG 2.x), todos ≥ 4.5:1 para texto:
+   *   ink 15.0 · ink-2 10.6 · muted 7.2 (5.9 sobre paper-3, o pior caso)
+   *   accent 9.1 · flag 7.6 · hold 9.4 · eixos 8.2–9.1 sobre paper
+   *   cada eixo sobre o próprio -soft: 6.1–6.6
+   * Ver design.md § Tema escuro.
+   * ------------------------------------------------------------------- */
+  html[data-tema="escuro"] {
+    color-scheme: dark;
+
+    --color-paper: oklch(19% 0.012 95);
+    --color-paper-2: oklch(23% 0.013 95);
+    --color-paper-3: oklch(27% 0.014 95);
+
+    --color-ink: oklch(93% 0.01 95);
+    --color-ink-2: oklch(82% 0.011 95);
+    --color-muted: oklch(71% 0.011 95);
+
+    --color-rule: oklch(42% 0.012 95);
+    --color-rule-2: oklch(33% 0.011 95);
+
+    --color-accent: oklch(76% 0.13 155);
+    --color-accent-soft: oklch(30% 0.04 155);
+    --color-accent-ink: oklch(17% 0.01 95);
+    --color-focus: oklch(78% 0.15 155);
+
+    /* A faixa escura continua escura — mais funda que o papel — em vez de
+     * virar uma faixa clara no meio da página. */
+    --color-band: oklch(14% 0.01 95);
+    --color-on-band: oklch(93% 0.01 95);
+    --color-dim: oklch(72% 0.012 95);
+    --color-accent-bright: oklch(76% 0.13 155);
+    --color-rule-ink: oklch(30% 0.012 95);
+    --color-focus-bright: oklch(80% 0.15 155);
+
+    --color-eixo-1: oklch(76% 0.13 155);
+    --color-eixo-1-soft: oklch(30% 0.04 155);
+    --color-eixo-2: oklch(78% 0.12 62);
+    --color-eixo-2-soft: oklch(31% 0.045 62);
+    --color-eixo-3: oklch(76% 0.11 275);
+    --color-eixo-3-soft: oklch(30% 0.05 275);
+    --color-eixo-4: oklch(76% 0.12 15);
+    --color-eixo-4-soft: oklch(30% 0.045 15);
+    --color-eixo-tr: oklch(77% 0.07 240);
+    --color-eixo-tr-soft: oklch(30% 0.03 240);
+
+    --color-flag: oklch(74% 0.14 27);
+    --color-flag-soft: oklch(29% 0.05 27);
+    --color-hold: oklch(79% 0.12 75);
+    --color-hold-soft: oklch(30% 0.045 75);
+  }
+
   /* Durações ficam fora do @theme porque o Tailwind 4 não tem namespace
    * `duration-*` alimentado por token — `duration-150` é resolvido como valor
    * cru. Declaradas aqui, são consumidas na forma `duration-(--duration-short)`,
@@ -248,8 +315,8 @@
   }
 
   .band-ink {
-    background-color: var(--color-ink);
-    color: var(--color-paper);
+    background-color: var(--color-band);
+    color: var(--color-on-band);
   }
 
   /* Dentro da faixa escura, texto secundário é `text-dim` — escrito no

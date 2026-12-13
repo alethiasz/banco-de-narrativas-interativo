@@ -157,10 +157,15 @@ não da cor. As seções alternam entre três faixas:
 | --- | --- | --- | --- |
 | padrão | `paper` | `ink` | o corpo da página |
 | `.band-paper-2` | `paper-2` | `ink` | uma superfície de descoberta por página |
-| `.band-ink` | `ink` | `paper` | **uma só por página** — o momento visual |
+| `.band-ink` | `band` | `on-band` | **uma só por página** — o momento visual |
 
 **Toda regra que troca o fundo declara também a cor do texto.** Confiar em
 herança é como nasce texto-tinta-sobre-tinta.
+
+`band`/`on-band` valem `ink`/`paper` no tema claro. No tema escuro a faixa
+**não** inverte para clara: fica mais funda que o papel (L 14%), e o texto
+principal nela é `text-on-band`, nunca `text-paper` — no escuro, `paper` é o
+fundo.
 
 Dentro da faixa escura os papéis se invertem e os tokens mudam: `--color-dim`
 (7.1:1) para texto secundário, `--color-accent-bright` (7.0:1) para link,
@@ -170,6 +175,51 @@ Dentro da faixa escura os papéis se invertem e os tokens mudam: `--color-dim`
 Esses tokens vão **escritos no elemento**, não por override de descendente: a
 camada `utilities` do Tailwind vem depois de `components`, e ordem de camada
 vence especificidade — `.band-ink .text-muted` perderia para `.text-muted`.
+
+## Tema escuro
+
+Alternado pelo botão “Modo escuro”/“Modo claro” na faixa de serviço do
+masthead. O tema é o atributo `data-tema` no `<html>`; o CSS troca os valores
+de todos os tokens de cor em `html[data-tema="escuro"]` (src/index.css). Nenhum
+componente sabe qual tema está ativo, e nenhum deveria saber: **não use classe
+condicional por tema** — se uma cor não funciona no escuro, o token está
+errado, não o componente.
+
+- Papéis iguais nos dois temas: `paper` é sempre fundo, `ink` sempre texto,
+  `muted` sempre o piso.
+- Neutros no mesmo hue 95 (papel quente escurecido, não cinza frio). Acento e
+  eixos sobem para L≈76%, com o croma um pouco menor, para não vibrar no fundo
+  escuro.
+- Preenchimento sólido (`bg-ink text-paper`) vira claro com texto escuro — o
+  botão primário continua sendo o elemento de maior contraste da tela.
+- `color-scheme: dark` para barra de rolagem e controles nativos.
+
+Escolha inicial: a salva no `localStorage` (`tema`); sem ela, a do sistema
+(`prefers-color-scheme`), acompanhando mudanças com a página aberta. Um script
+inline no `<head>` do index.html aplica o tema antes da primeira pintura, para
+não piscar — ele e `src/lib/tema.js` precisam concordar.
+
+```
+                      escuro                        contraste
+--color-paper         oklch(19% 0.012  95)
+--color-paper-2       oklch(23% 0.013  95)
+--color-paper-3       oklch(27% 0.014  95)
+--color-ink           oklch(93% 0.010  95)          15.0:1 sobre papel
+--color-ink-2         oklch(82% 0.011  95)          10.6:1
+--color-muted         oklch(71% 0.011  95)           7.2:1 (5.9 sobre paper-3)
+--color-rule          oklch(42% 0.012  95)
+--color-rule-2        oklch(33% 0.011  95)
+--color-accent        oklch(76% 0.130 155)           9.1:1
+--color-accent-soft   oklch(30% 0.040 155)
+--color-focus         oklch(78% 0.150 155)
+--color-band          oklch(14% 0.010  95)          faixa escura
+--color-flag          oklch(74% 0.140  27)           7.6:1
+--color-hold          oklch(79% 0.120  75)           9.4:1
+--color-eixo-1…tr     L 76–78%                       8.2–9.1:1; 6.1–6.6 sobre -soft
+```
+
+Medido com WCAG 2.x sobre `paper`, `paper-2` e `paper-3`; nenhum texto abaixo
+de 4.5:1. Os números completos estão no comentário do bloco em src/index.css.
 
 ## Movimento
 

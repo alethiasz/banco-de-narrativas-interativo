@@ -17,6 +17,23 @@
       rel="stylesheet"
     />
     <title>Banco de Narrativas · Experiências em Movimento</title>
+    <!-- Tema antes do primeiro pixel: sem isto a página pisca clara antes de
+         ficar escura. A preferência salva vence; sem ela, vale a do sistema.
+         Mantenha em sincronia com src/lib/tema.js. -->
+    <script>
+      (function () {
+        var tema;
+        try {
+          tema = localStorage.getItem('tema');
+        } catch (e) {}
+        if (tema !== 'escuro' && tema !== 'claro') {
+          tema = window.matchMedia('(prefers-color-scheme: dark)').matches
+            ? 'escuro'
+            : 'claro';
+        }
+        document.documentElement.setAttribute('data-tema', tema);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

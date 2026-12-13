@@ -150,7 +150,7 @@ function Home() {
                         à reflexão coletiva, sem oferecer modelos únicos de inclusão.
                     </p>
 
-                    <p className="mt-10 max-w-[26ch] font-display text-2xl leading-snug text-paper md:max-w-[32ch] md:text-3xl">
+                    <p className="mt-10 max-w-[26ch] font-display text-2xl leading-snug text-on-band md:max-w-[32ch] md:text-3xl">
                         Que outras formas de existir, aprender, ensinar e pertencer
                         podem tornar-se possíveis quando deixamos de tomar como natural
                         aquilo que aprendemos a reconhecer como normal?

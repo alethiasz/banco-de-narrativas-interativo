@@ -40,6 +40,7 @@ src/
     sections.js     # fonte única das seções do acervo
     dua.js          # aba "Narrativas e DUA": percursos, biblioteca, congresso
     titulo.js       # useTituloDaPagina — <title> por rota
+    tema.js         # useTema — tema claro/escuro (ver index.html)
     narrativas.js   # todas as queries de narrativa
     utils.js        # cn()
 supabase/
@@ -144,6 +145,10 @@ Meta: WCAG 2.2 AA. Detalhes, testes e pendências em
   a âncora, se houver hash). Toda página precisa ter **um** `<h1>`.
 - Títulos sem pular nível: no eixo, o card é `h2` e os blocos dele são `h3`.
 - Link para fora do Banco: `<LinkExterno>`, com rótulo que diga o destino.
+- **Tema escuro** é só troca de tokens (`html[data-tema="escuro"]` em
+  `src/index.css`). Não escreva classe condicional por tema; use os tokens e
+  confira o contraste dos dois temas. Na faixa `.band-ink`, texto principal é
+  `text-on-band`, não `text-paper`.
 - Mensagem que não aparece de outro jeito na tela (copiar, contagem de
   filtro) vai numa região `role="status"` que já existe antes da mensagem.
 

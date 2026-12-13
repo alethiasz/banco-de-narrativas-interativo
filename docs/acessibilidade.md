@@ -20,6 +20,7 @@ Referência: *Banco de Narrativas · Orientações de implementação e validaç
 | `aria-current="page"` no item de menu da página exata, `"true"` nas subpáginas | `MainLayout` | 1.3.1 |
 | Hierarquia de títulos do eixo sem salto (h1 → h2 card → h3 bloco) | `CardExpansivel` | 1.3.1 |
 | Botão do card com nome acessível igual ao texto visível (sem `aria-label`) | `CardExpansivel` | 2.5.3 |
+| Tema escuro opcional (botão na faixa de serviço; segue o sistema por padrão), com todos os textos ≥ 4.5:1 | `src/index.css`, `BotaoTema`, `useTema` | 1.4.3 |
 | Toda a prosa de leitura em fonte sem serifa (IBM Plex Sans); serifa só em títulos e destaques | 16 componentes e páginas; regra em `design.md` § Tipografia | guia §6 |
 | Link externo com destino no rótulo, idioma (`hreflang`) e “site externo” para leitor de tela | `LinkExterno` | 2.4.4 |
 
@@ -55,6 +56,7 @@ Navegador embutido (Chromium), servidor de desenvolvimento e build de produção
 | 5 | Link externo | ✅ Os dois links do CAST respondem 200 (testados em 13/12/2026); rótulo diz o destino e o idioma |
 | 7 | Reflow em 320 px (equivale a 400 % em 1280 px) | ✅ Nenhuma rolagem horizontal em `/`, `/dua`, dois percursos, dois eixos, `/busca`, `/login`, `/register` e 404 |
 | — | Âncoras entre rotas | ✅ `/dua#percursos` e `/eixos/eixo-2#…` rolam até o alvo e põem o foco nele |
+| — | Tema escuro | ✅ axe sem violações no tema escuro em 14 rotas públicas, com todos os cards abertos e um filtro ativo; e no tema claro em 6 rotas. Botão alterna por teclado, foco fica nele, a escolha sobrevive a recarregar e vence a preferência do sistema |
 | — | Portão editorial em produção | ✅ Com `validado: false`, o build de produção não renderiza excerto nem créditos |
 | — | Auditoria automática — axe-core 4 (regras WCAG 2.0/2.1/2.2 A e AA + boas práticas) | ✅ Zero violações em `/`, `/dua`, dois percursos, os cinco eixos, `/busca`, `/login`, `/register` e 404. Antes da correção, os botões dos cards nos eixos falhavam em `label-content-name-mismatch` (2.5.3): o `aria-label` tinha só o título e o botão mostrava também chamada e código. Agora só o título fica dentro do botão |
 
